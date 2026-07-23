@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+
+# Build
+dist/
+build/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# VS Code (optional)
+.vscode/
+
+# Prisma SQLite database (if you use SQLite)
+server/prisma/*.db
+server/prisma/*.db-journal

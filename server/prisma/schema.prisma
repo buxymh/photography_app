@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model album_photos {
+  album_id String   @db.Uuid
+  photo_id String   @db.Uuid
+  added_at DateTime @default(now()) @db.Timestamptz(6)
+  albums   albums   @relation(fields: [album_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  photos   photos   @relation(fields: [photo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([album_id, photo_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model albums {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  owner_id          String              @db.Uuid
+  title             String              @default("Untitled Album") @db.VarChar(100)
+  cover_url         String?
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  visibility        photo_visibility    @default(private)
+  album_invitations album_invitations[]
+  album_members     album_members[]
+  album_photos      album_photos[]
+  users             users               @relation(fields: [owner_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "albums_user_id_fkey")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model categories {
+  id     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name   String   @unique @db.VarChar(50)
+  photos photos[]
+  users  users[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model comments {
+  id                Int             @id @default(autoincrement())
+  user_id           String          @db.Uuid
+  photo_id          String          @db.Uuid
+  parent_comment_id Int?
+  content           String
+  created_at        DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime        @default(now()) @db.Timestamptz(6)
+  comments          comments?       @relation("commentsTocomments", fields: [parent_comment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  other_comments    comments[]      @relation("commentsTocomments")
+  photos            photos          @relation(fields: [photo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users             users           @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  notifications     notifications[]
+
+  @@index([parent_comment_id], map: "idx_comments_parent_id")
+  @@index([photo_id], map: "idx_comments_photo_id")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model exif_data {
+  photo_id      String   @id @db.Uuid
+  camera_make   String?
+  camera_model  String?
+  lens_model    String?
+  focal_length  Decimal? @db.Decimal(5, 1)
+  iso           Int?
+  aperture      Decimal? @db.Decimal(3, 1)
+  shutter_speed String?
+  white_balance String?
+  photos        photos   @relation(fields: [photo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model likes {
+  id         Int      @id @default(autoincrement())
+  user_id    String   @db.Uuid
+  photo_id   String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  photos     photos   @relation(fields: [photo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, photo_id])
+  @@index([photo_id], map: "idx_likes_photo_id")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model notifications {
+  id                                     Int               @id @default(autoincrement())
+  receiver_id                            String            @db.Uuid
+  sender_id                              String            @db.Uuid
+  photo_id                               String?           @db.Uuid
+  comment_id                             Int?
+  type                                   notification_type
+  is_read                                Boolean           @default(false)
+  created_at                             DateTime          @default(now()) @db.Timestamptz(6)
+  album_invitation_id                    String?           @db.Uuid
+  comments                               comments?         @relation(fields: [comment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  photos                                 photos?           @relation(fields: [photo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  album_invitations                      album_invitations? @relation(fields: [album_invitation_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_notifications_receiver_idTousers users             @relation("notifications_receiver_idTousers", fields: [receiver_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_notifications_sender_idTousers   users             @relation("notifications_sender_idTousers", fields: [sender_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([receiver_id], map: "idx_notifications_receiver_id")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model photos {
+  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String           @db.Uuid
+  category_id   String?          @db.Uuid
+  description   String?
+  img_url       String
+  width         Int?
+  height        Int?
+  file_size     Int
+  img_format    img_format_type
+  visibility    photo_visibility @default(public)
+  taken_at      DateTime?        @db.Timestamptz(6)
+  created_at    DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime         @default(now()) @db.Timestamptz(6)
+  album_photos  album_photos[]
+  comments      comments[]
+  exif_data     exif_data?
+  likes         likes[]
+  notifications notifications[]
+  categories    categories?      @relation(fields: [category_id], references: [id], onUpdate: NoAction)
+  users         users            @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  reports       reports[]
+
+  @@index([category_id], map: "idx_photos_category_id")
+  @@index([user_id], map: "idx_photos_user_id")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model reports {
+  id                               Int           @id @default(autoincrement())
+  reporter_id                      String?       @db.Uuid
+  photo_id                         String        @db.Uuid
+  reason                           report_reason
+  description                      String?
+  status                           report_status @default(pending)
+  reviewed_by                      String?       @db.Uuid
+  reviewed_at                      DateTime?     @db.Timestamptz(6)
+  created_at                       DateTime      @default(now()) @db.Timestamptz(6)
+  photos                           photos        @relation(fields: [photo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_reports_reporter_idTousers users?        @relation("reports_reporter_idTousers", fields: [reporter_id], references: [id], onUpdate: NoAction)
+  users_reports_reviewed_byTousers users?        @relation("reports_reviewed_byTousers", fields: [reviewed_by], references: [id], onUpdate: NoAction)
+
+  @@unique([reporter_id, photo_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model sessions {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id            String   @db.Uuid
+  refresh_token_hash String
+  user_agent         String?
+  ip_address         String?  @db.Inet
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  expires_at         DateTime @db.Timestamptz(6)
+  users              users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model users {
+  id                                                     String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username                                               String              @unique @db.VarChar(30)
+  email                                                  String              @unique @db.VarChar(255)
+  password_hash                                          String
+  date_of_birth                                          DateTime            @db.Date
+  display_name                                           String?
+  bio                                                    String?
+  avatar_url                                             String?
+  city                                                   String?
+  country                                                String?
+  is_private                                             Boolean             @default(false)
+  email_verified                                         Boolean             @default(false)
+  joined_at                                              DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at                                             DateTime            @default(now()) @db.Timestamptz(6)
+  deleted_at                                             DateTime?           @db.Timestamptz(6)
+  default_category_id                                    String?             @db.Uuid
+  default_visibility                                     photo_visibility    @default(public)
+  auto_extract_exif                                      Boolean             @default(true)
+  show_exif_data                                         Boolean             @default(true)
+  notify_on_like                                         Boolean             @default(true)
+  notify_on_comment                                      Boolean             @default(true)
+  album_invitations_album_invitations_receiver_idTousers album_invitations[] @relation("album_invitations_receiver_idTousers")
+  album_invitations_album_invitations_sender_idTousers   album_invitations[] @relation("album_invitations_sender_idTousers")
+  album_members                                          album_members[]
+  albums                                                 albums[]
+  comments                                               comments[]
+  likes                                                  likes[]
+  notifications_notifications_receiver_idTousers         notifications[]     @relation("notifications_receiver_idTousers")
+  notifications_notifications_sender_idTousers           notifications[]     @relation("notifications_sender_idTousers")
+  photos                                                 photos[]
+  reports_reports_reporter_idTousers                     reports[]           @relation("reports_reporter_idTousers")
+  reports_reports_reviewed_byTousers                     reports[]           @relation("reports_reviewed_byTousers")
+  sessions                                               sessions[]
+  categories                                             categories?         @relation(fields: [default_category_id], references: [id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model album_members {
+  album_id  String   @db.Uuid
+  user_id   String   @db.Uuid
+  role      String   @default("member") @db.VarChar(20)
+  joined_at DateTime @default(now()) @db.Timestamptz(6)
+  albums    albums   @relation(fields: [album_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users     users    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([album_id, user_id])
+  @@index([album_id], map: "idx_album_members_album")
+  @@index([user_id], map: "idx_album_members_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model album_invitations {
+  id                                         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  album_id                                   String    @db.Uuid
+  sender_id                                  String    @db.Uuid
+  receiver_id                                String    @db.Uuid
+  status                                     String    @default("pending") @db.VarChar(20)
+  created_at                                 DateTime? @default(now()) @db.Timestamp(6)
+  responded_at                               DateTime? @db.Timestamp(6)
+  albums                                     albums    @relation(fields: [album_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_invitation_album")
+  users_album_invitations_receiver_idTousers users     @relation("album_invitations_receiver_idTousers", fields: [receiver_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_invitation_receiver")
+  users_album_invitations_sender_idTousers   users     @relation("album_invitations_sender_idTousers", fields: [sender_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_invitation_sender")
+  notifications notifications[]
+
+  @@unique([album_id, receiver_id], map: "unique_pending_invitation")
+}
+
+enum img_format_type {
+  jpeg
+  png
+  webp
+  heif
+  tiff
+  jpg
+}
+
+enum notification_type {
+  like
+  comment
+  reply
+  album_invite
+}
+
+enum photo_visibility {
+  public
+  private
+}
+
+enum report_reason {
+  spam
+  nudity_or_sexual_content
+  harassment
+  copyright_violation
+  violence
+  other
+}
+
+enum report_status {
+  pending
+  reviewed
+  resolved
+  dismissed
+}
