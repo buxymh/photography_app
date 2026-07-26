@@ -4,7 +4,7 @@ import { getUserById, updateUser, updateEmail, uploadAvatar, getUserStorageUsage
 import { getAllCategories } from '../api/categories.api';
 import Avatar from '../components/common/Avatar';
 
-const TEMP_USER_ID = '8d28ecd1-f140-4212-b79f-5161c1937bff';
+const currentUser.id = 'housses_id';
 
 function Settings() {
   const [user, setUser] = useState(null);
@@ -12,9 +12,9 @@ function Settings() {
   const [storageBytes, setStorageBytes] = useState(0);
 
   useEffect(() => {
-    getUserById(TEMP_USER_ID).then((response) => setUser(response.data)).catch(console.log);
+    getUserById(currentUser.id).then((response) => setUser(response.data)).catch(console.log);
     getAllCategories().then((response) => setCategories(response.data)).catch(console.log);
-    getUserStorageUsage(TEMP_USER_ID).then((response) => setStorageBytes(response.data.total_bytes)).catch(console.log);
+    getUserStorageUsage(currentUser.id).then((response) => setStorageBytes(response.data.total_bytes)).catch(console.log);
   }, []);
 
   if (!user) return null;
@@ -46,7 +46,7 @@ function ProfileSection({ user, setUser }) {
   const handleSave = () => {
     setError('');
     const save = () =>
-      updateUser(user.id, { username, display_name: displayName, bio, city, country })
+      updateUser(currentUser.id, { username, display_name: displayName, bio, city, country })
         .then((res) => setUser(res.data))
         .catch((err) => {
           if (err.response?.status === 409) setError('username already taken');
@@ -56,7 +56,7 @@ function ProfileSection({ user, setUser }) {
     if (avatarFile) {
       const formData = new FormData();
       formData.append('image', avatarFile);
-      uploadAvatar(user.id, formData)
+      uploadAvatar(currentUser.id, formData)
         .then((res) => setUser(res.data))
         .then(save)
         .catch(() => setError('error uploading avatar'));
@@ -97,7 +97,7 @@ function PhotographyPreferencesSection({ user, setUser, categories }) {
   const [autoExtractExif, setAutoExtractExif] = useState(user.auto_extract_exif);
 
   const handleSave = () => {
-    updateUser(user.id, {
+    updateUser(currentUser.id, {
       default_category_id: defaultCategoryId || null,
       default_visibility: defaultVisibility,
       auto_extract_exif: autoExtractExif,
@@ -136,7 +136,7 @@ function AccountSecuritySection({ user, setUser }) {
 
   const handleSave = () => {
     setError('');
-    updateEmail(user.id, { email })
+    updateEmail(currentUser.id, { email })
       .then((res) => setUser(res.data))
       .catch((err) => {
         if (err.response?.status === 409) setError('email already in use');
@@ -196,7 +196,7 @@ function PrivacySection({ user, setUser }) {
   const [showExifData, setShowExifData] = useState(user.show_exif_data);
 
   const handleSave = () => {
-    updateUser(user.id, { is_private: isPrivate, show_exif_data: showExifData })
+    updateUser(currentUser.id, { is_private: isPrivate, show_exif_data: showExifData })
       .then((res) => setUser(res.data)).catch(console.log);
   };
 
@@ -223,7 +223,7 @@ function NotificationsSection({ user, setUser }) {
   const [notifyOnComment, setNotifyOnComment] = useState(user.notify_on_comment);
 
   const handleSave = () => {
-    updateUser(user.id, { notify_on_like: notifyOnLike, notify_on_comment: notifyOnComment })
+    updateUser(currentUser.id, { notify_on_like: notifyOnLike, notify_on_comment: notifyOnComment })
       .then((res) => setUser(res.data)).catch(console.log);
   };
 
@@ -259,7 +259,7 @@ function StorageSection({ storageBytes }) {
 function DangerZoneSection() {
   const handleDeleteAccount = () => {
     if (!window.confirm('Deactivate your account? This is reversible for 30 days.')) return;
-    deactivateUser(TEMP_USER_ID).then(() => alert('Account deactivated')).catch(console.log);
+    deactivateUser(currentUser.id).then(() => alert('Account deactivated')).catch(console.log);
   };
 
   return (
@@ -289,15 +289,16 @@ import {
 } from "../api/users.api";
 
 import { getAllCategories } from "../api/categories.api";
+import { useAuth } from "../context/AuthContext";
 
-const TEMP_USER_ID = "8d28ecd1-f140-4212-b79f-5161c1937bff";
+//const currentUser.id = "housses_id";
 
 export default function Settings() {
   const [user, setUser] = useState(null);
   const [categories, setCategories] = useState([]);
   const [storage, setStorage] = useState(null);
   const [activeSection, setActiveSection] = useState("account");
-
+  const { user: currentUser } = useAuth();
 
 
 useEffect(() => {
@@ -341,7 +342,7 @@ useEffect(() => {
   };
 }, [user, storage]);
 
-getUserById(TEMP_USER_ID)
+getUserById(currentUser.id)
   .then((res) => setUser(res.data))
   .catch((error) => {
     console.error(error);
@@ -353,7 +354,7 @@ getAllCategories()
     console.error(error);
   });
 
-getUserStorageUsage(TEMP_USER_ID)
+getUserStorageUsage(currentUser.id)
   .then((res) => setStorage(res.data))
   .catch((error) => {
     console.error(error);

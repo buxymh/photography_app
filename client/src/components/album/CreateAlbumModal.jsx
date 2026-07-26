@@ -7,7 +7,7 @@ import Avatar from "../common/Avatar";
 import { createAlbum } from "../../api/albums.api";
 
 const TEMP_USER_ID =
-  "8d28ecd1-f140-4212-b79f-5161c1937bff";
+  "housses_id";
 
 export default function CreateAlbumModal({
   open,
@@ -473,7 +473,6 @@ export default function CreateAlbumModal({
   open,
   onClose,
   users,
-  ownerId,
   onCreated,
 }) {
 
@@ -527,7 +526,6 @@ async function handleCreateAlbum() {
 
   try {
     await createAlbum({
-      owner_id: ownerId,
       title,
       cover_url: null,
       visibility,

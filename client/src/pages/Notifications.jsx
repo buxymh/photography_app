@@ -25,7 +25,7 @@ import PageHeader from "../components/layout/PageHeader";
 import Avatar from "../components/common/Avatar";
 import toast from "react-hot-toast";
 
-const TEMP_USER_ID = "a46cc284-4c32-4bab-90a9-edd3eab73a37";
+//const  = "a46cc284-4c32-4bab-90a9-edd3eab73a37";
 
 const notificationTypes = {
   like: {
@@ -55,14 +55,14 @@ const notificationTypes = {
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  
 useEffect(() => {
   async function loadNotifications() {
     try {
       setLoading(true);
 
       const response = await getNotificationsByUserId(
-        TEMP_USER_ID
+        
       );
 
       setNotifications(response.data);
@@ -97,7 +97,7 @@ useEffect(() => {
 
   async function handleMarkAllAsRead() {
     try {
-      await markAllAsRead(TEMP_USER_ID);
+      await markAllAsRead();
 
       setNotifications((previous) =>
         previous.map((notification) => ({

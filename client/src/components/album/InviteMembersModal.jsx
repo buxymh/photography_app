@@ -5,9 +5,9 @@ import { getAllUsers } from "../../api/users.api";
 import { sendInvitations } from "../../api/albums.api";
 import toast from "react-hot-toast";
 import EmptyState from "../layout/EmptyState";
+//import { useAuth } from "../../context/AuthContext";
 
-const TEMP_USER_ID =
-  "8d28ecd1-f140-4212-b79f-5161c1937bff";
+//const TEMP_USER_ID = "housses_id";
 
 function InviteMembersModal({
   open,
@@ -19,6 +19,7 @@ function InviteMembersModal({
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [inviting, setInviting] = useState(false);
+  //const { user: currentUser } = useAuth();
 
   useEffect(() => {
     if (!open) return;
@@ -85,7 +86,7 @@ async function handleInvite() {
   try {
     await sendInvitations(
       album.id,
-      TEMP_USER_ID,
+      //currentUser.id,
       selectedUsers
     );
 

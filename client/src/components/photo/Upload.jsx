@@ -11,9 +11,9 @@ import { uploadPhoto } from "../../api/photos.api";
 import SelectionChips from "../common/SelectionChips";
 import { getUserById } from "../../api/users.api";
 import toast from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
 
-const TEMP_USER_ID =
-  "8d28ecd1-f140-4212-b79f-5161c1937bff";
+//const currentUser.id = "housses_id";
 
 function Upload({ onUploadSuccess }) {
   const [categories, setCategories] = useState([]);
@@ -24,9 +24,10 @@ function Upload({ onUploadSuccess }) {
     useState(false);
   const [error, setError] = useState("");
   const [visibility, setVisibility] = useState("public");
-
+  const { user: currentUser } = useAuth();
+  
 useEffect(() => {
-  getUserById(TEMP_USER_ID)
+  getUserById(currentUser.id)
     .then((res) => {
       setVisibility(res.data.default_visibility);
     })
@@ -50,7 +51,7 @@ useEffect(() => {
     const formData = new FormData();
 
     formData.append("image", file);
-    formData.append("user_id", TEMP_USER_ID);
+    formData.append("user_id", currentUser.id);
     formData.append("description", description);
     formData.append("visibility", visibility);
 

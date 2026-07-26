@@ -27,9 +27,9 @@ import SelectionChips from '../common/SelectionChips';
 import PhotoDetailsSkeleton from "./PhotoDeatailsSkeleton";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
-const TEMP_USER_ID =
-  "8d28ecd1-f140-4212-b79f-5161c1937bff";
+//const currentUser.id = "housses_id";
 
 export default function PhotoDetail({
   photoId,
@@ -45,7 +45,7 @@ export default function PhotoDetail({
   const [newComment, setNewComment] = useState("");
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
-
+  const { user: currentUser } = useAuth();
   const [editDescription, setEditDescription] =
     useState("");
 
@@ -107,7 +107,7 @@ useEffect(() => {
 
     try {
       const response = await createComment({
-        user_id: TEMP_USER_ID,
+        user_id: currentUser.id,
         photo_id: photoId,
         content: newComment,
       });
@@ -173,7 +173,7 @@ useEffect(() => {
 }
 
   const isOwner =
-    photo.user_id === TEMP_USER_ID;
+    photo.user_id === currentUser.id;
 
   if (!photo) return null;
 

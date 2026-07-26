@@ -1,0 +1,25 @@
+import api from "./axios";
+
+export const login = (credentials) => api.post("/auth/login", credentials);
+
+export const register = (data) => api.post("/auth/register", data);
+
+export const verifyEmail = (email, code) => api.post("/auth/verify-email", { email, code });
+
+export const forgotPassword = (email) =>
+  api.post("/auth/forgot-password", { email });
+
+export const resetPassword = (email, code, password) =>
+  api.post("/auth/reset-password", {
+    email,
+    code,
+    password,
+  });
+export const googleRegister = (credential) =>
+  api.post("/auth/google-register", {
+    credential,
+  });
+export const googleLogin = (credential) =>
+  api.post("/auth/google", {
+    credential,
+  });

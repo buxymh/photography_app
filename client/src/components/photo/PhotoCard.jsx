@@ -5,14 +5,14 @@ import Avatar from '../common/Avatar';
 import { likePhoto, unlikePhoto, checkUserLiked } from '../../api/likes.api';
 import { motion } from "framer-motion";
 
-const TEMP_USER_ID = '8d28ecd1-f140-4212-b79f-5161c1937bff';
+const currentUser.id = 'housses_id';
 
 function PhotoCard({ photo, onClick }) {
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(photo._count.likes);
 
   useEffect(() => {
-    checkUserLiked(TEMP_USER_ID, photo.id)
+    checkUserLiked(currentUser.id, photo.id)
       .then((response) => setLiked(response.data.liked))
       .catch((error) => console.log(error));
   }, [photo.id]);
@@ -21,14 +21,14 @@ function PhotoCard({ photo, onClick }) {
     e.stopPropagation();
 
     if (liked) {
-      unlikePhoto({ user_id: TEMP_USER_ID, photo_id: photo.id })
+      unlikePhoto({ user_id: currentUser.id, photo_id: photo.id })
         .then(() => {
           setLiked(false);
           setLikeCount((count) => count - 1);
         })
         .catch((error) => console.log(error));
     } else {
-      likePhoto({ user_id: TEMP_USER_ID, photo_id: photo.id })
+      likePhoto({ user_id: currentUser.id, photo_id: photo.id })
         .then(() => {
           setLiked(true);
           setLikeCount((count) => count + 1);
@@ -134,31 +134,33 @@ import { Heart, MessageCircle, Leaf, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
 
 import Avatar from "../common/Avatar";
-
+import { useAuth } from "../../context/AuthContext";
 import {
   likePhoto,
   unlikePhoto,
   checkUserLiked,
 } from "../../api/likes.api";
 
-const TEMP_USER_ID = "8d28ecd1-f140-4212-b79f-5161c1937bff";
+//const currentUser.id = "housses_id";
 
 function PhotoCard({ photo, onClick }) {
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(photo._count.likes);
+  const { user: currentUser } = useAuth();
 
   useEffect(() => {
-    checkUserLiked(TEMP_USER_ID, photo.id)
+    if (!currentUser) return;
+    checkUserLiked(currentUser.id, photo.id)
       .then((response) => setLiked(response.data.liked))
       .catch((error) => console.log(error));
-  }, [photo.id]);
+  }, [photo.id, currentUser]);
 
   const handleToggleLike = (e) => {
     e.stopPropagation();
 
     if (liked) {
       unlikePhoto({
-        user_id: TEMP_USER_ID,
+        user_id: currentUser.id,
         photo_id: photo.id,
       })
         .then(() => {
@@ -168,7 +170,7 @@ function PhotoCard({ photo, onClick }) {
         .catch((error) => console.log(error));
     } else {
       likePhoto({
-        user_id: TEMP_USER_ID,
+        user_id: currentUser.id,
         photo_id: photo.id,
       })
         .then(() => {

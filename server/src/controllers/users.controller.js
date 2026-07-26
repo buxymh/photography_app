@@ -3,7 +3,19 @@ import cloudinary from '../lib/cloudinary.js';
 
 export const getAllUsers = async (req, res) => {
     try{
-        const users = await prisma.users.findMany();
+        const users = await prisma.users.findMany({
+          where: {
+    deleted_at: null,
+},
+          select:{
+    id:true,
+    username:true,
+    display_name:true,
+    avatar_url:true,
+    city:true,
+    country:true
+}
+        });
         res.json(users);
     } catch(error) {
         console.log(error);
@@ -14,7 +26,21 @@ export const getAllUsers = async (req, res) => {
 export const getUserById = async (req, res) => {
     try{
         const {id} = req.params;   // const id = req.params.id;
-        const user = await prisma.users.findUnique({ where: {id} });
+        const user = await prisma.users.findUnique({
+    where: { id },
+
+    select: {
+        id: true,
+        username: true,
+        display_name: true,
+        avatar_url: true,
+        bio: true,
+        city: true,
+        country: true,
+        joined_at: true,
+        is_private: true,
+    },
+});
         if (!user) {
             return res.status(404).json({ error: 'user not found' });
         }
@@ -25,6 +51,7 @@ export const getUserById = async (req, res) => {
     }
 };
 
+/*
 export const createUser = async (req, res) => {
     try{
         const { username, email, password_hash, date_of_birth } = req.body;
@@ -42,17 +69,36 @@ export const createUser = async (req, res) => {
         res.status(500).json({ error: 'error creating the user' });
     }
 };
+*/
 
 export const updateUser = async (req, res) => {
     try{
         const {id} = req.params;
-        const { display_name, bio, avatar_url, city, country, is_private, default_category_id, default_visibility, auto_extract_exif, show_exif_data, notify_on_like, notify_on_comment} = req.body;
+        const existingUser = await prisma.users.findUnique({
+    where: { id },
+});
+
+if (!existingUser) {
+    return res.status(404).json({
+        error: "User not found",
+    });
+}
+        if (req.user.id !== req.params.id) {
+  return res.status(403).json({
+    error: "You are not allowed to modify this account",
+  });
+}
+        const { display_name, bio, city, country, is_private, default_category_id, default_visibility, auto_extract_exif, show_exif_data, notify_on_like, notify_on_comment} = req.body;
+const normalizedDisplayName = display_name?.trim();
+const normalizedBio = bio?.trim();
+const normalizedCity = city?.trim();
+const normalizedCountry = country?.trim();
         const updatedUser = await prisma.users.update({
             where: {id},
+            /*
             data: {
                 display_name,
                 bio,
-                avatar_url,
                 city,
                 country,
                 is_private,
@@ -64,6 +110,21 @@ export const updateUser = async (req, res) => {
                 notify_on_comment,
                 updated_at: new Date(),
             }
+            */
+data: {
+    ...(display_name !== undefined && { normalizedDisplayName }),
+    ...(bio !== undefined && { normalizedBio }),
+    ...(city !== undefined && { normalizedCity }),
+    ...(country !== undefined && { normalizedCountry }),
+    ...(is_private !== undefined && { is_private }),
+    ...(default_category_id !== undefined && { default_category_id }),
+    ...(default_visibility !== undefined && { default_visibility }),
+    ...(auto_extract_exif !== undefined && { auto_extract_exif }),
+    ...(show_exif_data !== undefined && { show_exif_data }),
+    ...(notify_on_like !== undefined && { notify_on_like }),
+    ...(notify_on_comment !== undefined && { notify_on_comment }),
+    updated_at: new Date(),
+}
         });
         res.status(200).json(updatedUser);
     } catch(error){
@@ -76,9 +137,25 @@ export const updateEmail = async (req, res) => {
     try{
         const {id} = req.params;
         const {email} = req.body;
+        const normalizedEmail = email.trim().toLowerCase();
+        if (req.user.id !== req.params.id) {
+  return res.status(403).json({
+    error: "You are not allowed to modify this account",
+  });
+}const existingEmail = await prisma.users.findUnique({
+    where: {
+        email: normalizedEmail,
+    },
+});
+
+if (existingEmail && existingEmail.id !== id) {
+    return res.status(409).json({
+        error: "Email already exists",
+    });
+}
         const updatedUser = await prisma.users.update({
             where: {id},
-            data: { email, email_verified: false, updated_at: new Date() },
+            data: { email: normalizedEmail, email_verified: false, updated_at: new Date() },
         });
         res.json(updatedUser);
     } catch(error) {
@@ -90,6 +167,11 @@ export const updateEmail = async (req, res) => {
 export const deleteUser = async (req, res) => {
     try{
         const {id} = req.params;
+        if (req.user.id !== req.params.id) {
+  return res.status(403).json({
+    error: "You are not allowed to modify this account",
+  });
+}
         const deletedUser = await prisma.users.update({
             where: {id},
             data: {deleted_at: new Date()}
@@ -211,7 +293,7 @@ res.json({
 
 export const getUserStorageUsage = async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = req.user.id;
 
     const [photos, albums] = await Promise.all([
       prisma.photos.findMany({
@@ -259,7 +341,11 @@ export const getUserStorageUsage = async (req, res) => {
 export const uploadAvatar = async (req, res) => {
   try {
     const { id } = req.params;
-
+if (req.user.id !== req.params.id) {
+  return res.status(403).json({
+    error: "You are not allowed to modify this account",
+  });
+}
     if (!req.file) {
       return res.status(400).json({ error: 'no image file provided' });
     }

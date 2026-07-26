@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, LogOut } from "lucide-react";
-
+import { useAuth } from "../../../context/AuthContext";
 import { deactivateUser } from "../../../api/users.api";
-
+import { useNavigate } from "react-router-dom";
 import SettingSection from "../SettingSection";
 import SettingInput from "../../common/SettingInput";
 import SettingButton from "../../common/SettingButton";
@@ -13,10 +13,17 @@ export default function DangerZoneSection({ user }) {
     useState(false);
 
   const [username, setUsername] = useState("");
+const { logout } = useAuth();
 
+const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
   const isValid = username.trim() === user.username;
+
+const handleLogout = () => {
+  logout();
+  navigate("/login", { replace: true });
+};
 
   async function handleDeleteAccount() {
     const confirmed = window.confirm(
@@ -28,11 +35,13 @@ export default function DangerZoneSection({ user }) {
     try {
       setLoading(true);
 
-      await deactivateUser(user.id);
+await deactivateUser(user.id);
 
-      alert("Your account has been deactivated.");
+alert("Your account has been deactivated.");
 
-      window.location.href = "/";
+logout();
+
+navigate("/login", { replace: true });
     } catch (error) {
       console.log(error);
       alert("Failed to deactivate your account.");
@@ -68,7 +77,7 @@ export default function DangerZoneSection({ user }) {
             </div>
 
             <SettingButton
-              disabled
+              onClick={handleLogout}
               className="flex items-center gap-2"
             >
               <LogOut size={18} />

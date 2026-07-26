@@ -18,9 +18,9 @@ import EmptyState from "../layout/EmptyState";
 import { Images } from "lucide-react";
 import ErrorState from "../layout/ErrorState";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
-const TEMP_USER_ID =
-  "8d28ecd1-f140-4212-b79f-5161c1937bff";
+//const user.id = "housses_id";
 
 function AlbumDetail({
   albumId,
@@ -35,7 +35,7 @@ function AlbumDetail({
 const [error, setError] = useState(false);
   const [selectedPhotoId, setSelectedPhotoId] =
     useState(null);
-
+  const { user } = useAuth();
   const [showAddPhotos, setShowAddPhotos] =
     useState(false);
 
@@ -137,7 +137,7 @@ if (error) {
 if (!album) return null;
 
   const isOwner =
-    album.owner_id === TEMP_USER_ID;
+    album.owner_id === user.id;
 
     const availablePhotos = myPhotos.filter(
   (photo) =>
@@ -149,7 +149,7 @@ if (!album) return null;
   const handleOpenAddPhotos = () => {
     setShowMenu(false);
 
-    getPhotosByUserId(TEMP_USER_ID)
+    getPhotosByUserId(user.id)
       .then((response) => {
         setMyPhotos(response.data);
         setShowAddPhotos(true);

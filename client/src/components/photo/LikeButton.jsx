@@ -2,29 +2,43 @@ import { useEffect, useState } from 'react';
 import { likePhoto, unlikePhoto, checkUserLiked } from '../../api/likes.api';
 import { Heart } from "lucide-react";
 import { motion } from "framer-motion";
+import { useAuth } from "../../context/AuthContext";
 
-const TEMP_USER_ID = '8d28ecd1-f140-4212-b79f-5161c1937bff';
+//const TEMP_USER_ID = 'housses_id';
 function LikeButton({ photoId, initialLikeCount }) {
+  const { user } = useAuth();
     const [liked, setLiked] = useState(false);
     const [likeCount, setLikeCount] = useState(initialLikeCount);
 
-    useEffect(() => {
-        checkUserLiked(TEMP_USER_ID, photoId)
-           .then((response) => setLiked(response.data.liked))
-           .catch((error) => console.log(error));
-    }, [photoId]);
+useEffect(() => {
+    if (!user) return;
+
+    checkUserLiked(user.id, photoId)
+        .then((response) => setLiked(response.data.liked))
+        .catch(console.error);
+}, [photoId, user]);
 
     const handleToggleLike = (e) => {
+      if (!user) {
+  alert("Please login to like photos.");
+  return;
+}
         e.stopPropagation();
         if(liked) {
-            unlikePhoto({ user_id: TEMP_USER_ID, photo_id: photoId })
+          unlikePhoto({
+    user_id: user.id,
+    photo_id: photoId,
+})
                .then(() => {
                    setLiked(false);
                    setLikeCount((count) => count - 1);
                })
                .catch((error) => console.log(error));
         } else {
-            likePhoto({ user_id: TEMP_USER_ID, photo_id: photoId })
+          likePhoto({
+    user_id: user.id,
+    photo_id: photoId,
+})
                .then(() => {
                   setLiked(true);
                   setLikeCount((count) => count + 1);

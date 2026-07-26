@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
   Camera,
   Compass,
@@ -9,20 +8,15 @@ import {
   ImagePlus,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 import Avatar from "../common/Avatar";
-import { getUserById } from "../../api/users.api";
 
-const CURRENT_USER_ID = "8d28ecd1-f140-4212-b79f-5161c1937bff";
+//const CURRENT_USER_ID = "housses_id";
 
 export default function Sidebar() {
-  const [currentUser, setCurrentUser] = useState(null);
 
-  useEffect(() => {
-    getUserById(CURRENT_USER_ID)
-      .then((res) => setCurrentUser(res.data))
-      .catch(console.error);
-  }, []);
+  const { user: currentUser } = useAuth();
 
   if (!currentUser) return null;
 

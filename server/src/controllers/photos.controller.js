@@ -5,7 +5,12 @@ import cloudinary from '../lib/cloudinary.js';
 export const getAllPhotos = async (req, res) => { 
     try {
         const photos = await prisma.photos.findMany({
-            where: {visibility: 'public'},
+            where: {
+                visibility: 'public',
+    users:{
+        deleted_at:null,
+    }
+            },
             orderBy: {created_at: 'desc'},
             include: {
                 users: {
@@ -45,6 +50,14 @@ export const getPhotoById = async (req, res) => {
         if (!photo) { 
             return res.status(404).json({ error: 'photo not found' });
          }
+if (
+    photo.visibility === "private" &&
+    photo.user_id !== req.user?.id
+) {
+    return res.status(403).json({
+        error: "This photo is private",
+    });
+}
 
         res.json(photo);
     } catch(error) {
@@ -79,8 +92,10 @@ export const createPhoto = async (req, res) => {
 
 export const uploadPhoto = async (req, res) => {
     try{
-        const { user_id, category_id, description, visibility } = req.body;
-
+        const { category_id, description, visibility } = req.body;
+        const user_id = req.user.id;
+const normalizedDescription =
+    description?.trim() || null;
         if (!req.file) {
             return res.status(400).json({ error: 'no image file provided' });
         }
@@ -117,7 +132,7 @@ export const uploadPhoto = async (req, res) => {
             data: {
                 user_id,
                 category_id,
-                description,
+                description: normalizedDescription,
                 visibility: visibility || "public",
                 img_url: cloudinaryResult.secure_url,
                 width: cloudinaryResult.width,
@@ -146,6 +161,9 @@ export const uploadPhoto = async (req, res) => {
         res.status(201).json(newPhoto);
     } catch(error) {
         console.log(error);
+        if(cloudinaryResult){
+      await cloudinary.uploader.destroy(publicId);
+   }
         res.status(500).json({ error: 'error uploading photo' });
     }
 };
@@ -154,9 +172,32 @@ export const updatePhoto = async (req, res) => {
     try {
         const {id} = req.params;
         const { description, category_id, visibility } = req.body;
+        const normalizedDescription =
+    description?.trim() || null;
+const photo = await prisma.photos.findUnique({
+  where: {
+    id,
+  },
+});
+if (!photo) {
+  return res.status(404).json({
+    error: "photo not found",
+  });
+}
+if (photo.user_id !== req.user.id) {
+  return res.status(403).json({
+    error: "You are not allowed to edit this photo",
+  });
+}
         const updatedPhoto = await prisma.photos.update({
             where: {id},
-            data: { description, category_id, visibility, updated_at: new Date() },
+            // data: { description, category_id, visibility, updated_at: new Date() },
+data: {
+    ...(description !== undefined && { normalizedDescription }),
+    ...(category_id !== undefined && { category_id }),
+    ...(visibility !== undefined && { visibility }),
+    updated_at: new Date(),
+}
         });
         res.json(updatedPhoto);
     } catch(error){
@@ -168,6 +209,21 @@ export const updatePhoto = async (req, res) => {
 export const deletePhoto = async (req, res) => {
     try {
         const {id} = req.params;
+const photo = await prisma.photos.findUnique({
+  where: {
+    id,
+  },
+});
+if (!photo) {
+  return res.status(404).json({
+    error: "photo not found",
+  });
+}
+if (photo.user_id !== req.user.id) {
+  return res.status(403).json({
+    error: "You are not allowed to delete this photo",
+  });
+}
         await prisma.photos.delete( { where: {id} });
         res.status(204).send();
     } catch(error){
@@ -179,9 +235,12 @@ export const deletePhoto = async (req, res) => {
 export const getPhotosByUserId = async (req, res) => {
   try {
     const { userId } = req.params;
-
-    const photos = await prisma.photos.findMany({
-      where: { user_id: userId },
+    const isOwner = req.user?.id === userId;
+const photos = await prisma.photos.findMany({
+    where: {
+        user_id: userId,
+        ...(isOwner ? {} : { visibility: "public" }),
+    },
       include: {
         categories: true,
         _count: { select: { likes: true, comments: true } },

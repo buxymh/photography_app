@@ -22,3 +22,6 @@ Thumbs.db
 # Prisma SQLite database (if you use SQLite)
 server/prisma/*.db
 server/prisma/*.db-journal
+
+server/.env
+client/.env

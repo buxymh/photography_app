@@ -9,6 +9,7 @@ import categoriesRouter from './routes/categories.routes.js';
 import notificationsRouter from './routes/notifications.routes.js';
 import reportsRouter from './routes/reports.routes.js';
 import albumInvitationRoutes from "./routes/albumInvitations.routes.js";
+import authRouter from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.use('/albums', albumsRouter);
 app.use('/categories', categoriesRouter);
 app.use('/notifications', notificationsRouter);
 app.use('/reports', reportsRouter);
-app.use("/album-invitations", albumInvitationRoutes);
+app.use('/album-invitations', albumInvitationRoutes);
+app.use('/auth', authRouter);
 
 export default app;

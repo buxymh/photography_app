@@ -7,13 +7,7 @@ export const addPhotoToAlbum = (data) => api.post('/albums/photo', data);
 export const removePhotoFromAlbum = (data) => api.delete('/albums/photo', {data});
 export const updateAlbum = (id, data) => api.patch(`albums/${id}`, data);
 export const deleteAlbum = (id) => api.delete(`/albums/${id}`);
-export const sendInvitations = (
-  albumId,
-  senderId,
-  receivers
-) =>
-  api.post(`/album-invitations/${albumId}`, {
-    sender_id: senderId,
-    receivers,
-  });
+export const sendInvitations = (albumId, receivers) => api.post(`/album-invitations/${albumId}`, {receivers});
 export const removeMember = (albumId, userId) => api.delete( `/albums/${albumId}/remove/${userId}` );
+export const getAlbumInvitations = () =>
+  api.get("/album-invitations/me");

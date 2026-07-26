@@ -3,11 +3,25 @@ import prisma from "../lib/prisma.js";
 export const sendInvitations = async (req, res) => {
   try {
     const { id } = req.params;
-    const { sender_id, receivers } = req.body;
+const album = await prisma.albums.findUnique({
+  where: {
+    id,
+  },
+});
 
-    console.log("Album:", id);
-    console.log("Sender:", sender_id);
-    console.log("Receivers:", receivers);
+if (!album) {
+  return res.status(404).json({
+    error: "Album not found",
+  });
+}
+
+if (album.owner_id !== sender_id) {
+  return res.status(403).json({
+    error: "You are not allowed to invite members to this album",
+  });
+}
+    const { receivers } = req.body;
+    const sender_id = req.user.id;
 
     for (const receiver_id of receivers) {
 
@@ -26,8 +40,6 @@ if (existingInvitation) {
   continue;
 }
 
-console.log("Creating invitation...");
-
       const invitation = await prisma.album_invitations.create({
         data: {
           album_id: id,
@@ -35,12 +47,6 @@ console.log("Creating invitation...");
           receiver_id,
         },
       });
-
-      console.log("Invitation created:", invitation.id);
-
-      console.log("Creating notification...");
-
-      console.log(">>> ABOUT TO CREATE NOTIFICATION <<<");
 console.log({
   sender_id,
   receiver_id,
@@ -58,17 +64,13 @@ console.log({
     album_invitation_id: invitation.id,
   },
 });
-
-      console.log("Notification created:", notification.id);
     }
 
     res.json({
       message: "Invitations sent",
     });
   } catch (error) {
-    console.log("========== ERROR ==========");
-    console.dir(error, { depth: null });
-    console.log("===========================");
+    console.error(error);
 
     res.status(500).json({
       error: "Error sending invitations",
@@ -78,8 +80,7 @@ console.log({
 
 export const getReceivedInvitations = async (req, res) => {
   try {
-    const { userId } = req.params;
-
+    const userId = req.user.id;
     const invitations =
       await prisma.album_invitations.findMany({
         where: {
@@ -129,6 +130,12 @@ export const acceptInvitation = async (req, res) => {
       });
     }
 
+    if (invitation.receiver_id !== req.user.id) {
+  return res.status(403).json({
+    error: "You are not allowed to accept this invitation",
+  });
+}
+
     await prisma.$transaction([
       prisma.album_members.create({
         data: {
@@ -164,6 +171,22 @@ export const acceptInvitation = async (req, res) => {
 export const declineInvitation = async (req, res) => {
   try {
     const { id } = req.params;
+const invitation =
+  await prisma.album_invitations.findUnique({
+    where: { id },
+  });
+
+if (!invitation) {
+  return res.status(404).json({
+    error: "Invitation not found",
+  });
+}
+
+if (invitation.receiver_id !== req.user.id) {
+  return res.status(403).json({
+    error: "You are not allowed to decline this invitation",
+  });
+}
 
     await prisma.$transaction([
   prisma.notifications.deleteMany({

@@ -13,7 +13,7 @@ import ProfileContent from "../components/profile/ProfileContent";
 import { Plus } from "lucide-react";
 import CreateAlbumModal from "../components/album/CreateAlbumModal";
 
-const TEMP_USER_ID = '8d28ecd1-f140-4212-b79f-5161c1937bff';
+const TEMP_USER_ID = 'housses_id';
 
 function Profile() {
   const { userId } = useParams();
@@ -163,15 +163,15 @@ import { useLocation } from "react-router-dom";
 import { useSearchParams } from "react-router-dom";
 import EmptyState from "../components/layout/EmptyState";
 import ErrorState from "../components/layout/ErrorState";
+import { useAuth } from "../context/AuthContext";
 
-const TEMP_USER_ID = "8d28ecd1-f140-4212-b79f-5161c1937bff";
+//const TEMP_USER_ID = "housses_id";
 
 function Profile() {
   const { userId } = useParams();
-
+  const { user: currentUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-
-  const isOwnProfile = userId === TEMP_USER_ID;
+  const isOwnProfile = currentUser && userId === currentUser.id;
 
   const [users, setUsers] = useState([]);
   const [profile, setProfile] = useState(null);
@@ -180,7 +180,6 @@ function Profile() {
   const [selectedAlbumId, setSelectedAlbumId] = useState(null);
   const [profileError, setProfileError] = useState(false);
   const [favoritePhotos, setFavoritePhotos] = useState([]);
-
   const [showCreateAlbum, setShowCreateAlbum] = useState(false);
 
   const location = useLocation();
@@ -195,19 +194,21 @@ function Profile() {
     setSearchParams({ tab });
   }
 
-  useEffect(() => {
-    getAllUsers()
-      .then((response) => {
-        const filtered = response.data.filter(
-          (user) =>
-            !user.deleted_at &&
-            user.id !== TEMP_USER_ID
-        );
+useEffect(() => {
+  if (!currentUser) return;
 
-        setUsers(filtered);
-      })
-      .catch(console.error);
-  }, []);
+  getAllUsers()
+    .then((response) => {
+      const filtered = response.data.filter(
+        (user) =>
+          !user.deleted_at &&
+          user.id !== currentUser.id
+      );
+
+      setUsers(filtered);
+    })
+    .catch(console.error);
+}, [currentUser]);
 
 const loadProfile = useCallback(() => {
   getUserProfile(userId)
@@ -458,7 +459,7 @@ if (!profile) {
   open={showCreateAlbum}
   onClose={() => setShowCreateAlbum(false)}
   users={users}
-  ownerId={TEMP_USER_ID}
+  ownerId={currentUser?.id}
   onCreated={() => {
     loadProfile();
   }}

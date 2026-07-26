@@ -3,13 +3,11 @@ import prisma from "../lib/prisma.js";
 export const createAlbum = async (req, res) => {
   try {
     const {
-      owner_id,
       title,
       cover_url,
       visibility,
-      members = [],
     } = req.body;
-
+const owner_id = req.user.id;
     const album = await prisma.$transaction(async (tx) => {
       // Create album
       const newAlbum = await tx.albums.create({
@@ -57,7 +55,21 @@ export const createAlbum = async (req, res) => {
 export const updateAlbum = async (req, res) => {
   try {
     const { id } = req.params;
-
+const album = await prisma.albums.findUnique({
+    where: {
+        id,
+    },
+});
+if (!album) {
+    return res.status(404).json({
+        error: "Album not found",
+    });
+}
+if (album.owner_id !== req.user.id) {
+    return res.status(403).json({
+        error: "You are not allowed to modify this album",
+    });
+}
     const {
       title,
       cover_url,
@@ -85,6 +97,21 @@ export const updateAlbum = async (req, res) => {
 export const deleteAlbum = async (req, res) => {
     try{
         const {id} = req.params;
+const album = await prisma.albums.findUnique({
+    where: {
+        id,
+    },
+});
+if (!album) {
+    return res.status(404).json({
+        error: "Album not found",
+    });
+}
+if (album.owner_id !== req.user.id) {
+    return res.status(403).json({
+        error: "You are not allowed to modify this album",
+    });
+}
         await prisma.albums.delete({ where: {id} });
         res.json({ message: 'album deleted' });
     } catch(error) {
@@ -98,9 +125,13 @@ export const getAlbumsByUserId = async (req, res) => {
     const { userId } = req.params;
 
     const userAlbums = await prisma.albums.findMany({
-      where: {
-        owner_id: userId,
-      },
+where: {
+    album_members: {
+        some: {
+            user_id: userId,
+        },
+    },
+},
       include: {
         album_members: {
           include: {
@@ -142,6 +173,20 @@ export const getAlbumsByUserId = async (req, res) => {
 export const getAlbumById = async (req, res) => {
     try{
         const {id} = req.params;
+        const isMember = await prisma.album_members.findUnique({
+    where: {
+        album_id_user_id: {
+            album_id: id,
+            user_id: req.user.id,
+        },
+    },
+});
+
+if (album.visibility === "private" && !isMember) {
+    return res.status(403).json({
+        error: "You are not allowed to view this album",
+    });
+}
         const album = await prisma.albums.findUnique({ 
             where: {id},
             include: {
@@ -169,9 +214,25 @@ export const getAlbumById = async (req, res) => {
     }
 };
 
+/*
 export const inviteMembers = async (req, res) => {
   try {
     const { id } = req.params;
+const album = await prisma.albums.findUnique({
+    where: {
+        id,
+    },
+});
+if (!album) {
+    return res.status(404).json({
+        error: "Album not found",
+    });
+}
+if (album.owner_id !== req.user.id) {
+    return res.status(403).json({
+        error: "You are not allowed to modify this album",
+    });
+}
     const { members } = req.body;
 
     if (!members.length) {
@@ -197,11 +258,31 @@ export const inviteMembers = async (req, res) => {
     });
   }
 };
+*/
 
 export const removeMember = async (req, res) => {
   try {
     const { id, userId } = req.params;
-
+const album = await prisma.albums.findUnique({
+    where: {
+        id,
+    },
+});
+if (!album) {
+    return res.status(404).json({
+        error: "Album not found",
+    });
+}
+if (album.owner_id !== req.user.id) {
+    return res.status(403).json({
+        error: "You are not allowed to modify this album",
+    });
+}
+if (userId === req.user.id) {
+    return res.status(400).json({
+        error: "Owner cannot remove themselves.",
+    });
+}
     await prisma.album_members.delete({
       where: {
         album_id_user_id: {
@@ -225,6 +306,39 @@ export const removeMember = async (req, res) => {
 export const addPhotoToAlbum = async (req, res) => {
     try{
         const { album_id, photo_id } = req.body;
+const album = await prisma.albums.findUnique({
+    where: {
+        id: album_id,
+    },
+});
+if (!album) {
+    return res.status(404).json({
+        error: "Album not found",
+    });
+}
+//memebers can also add photos
+if (album.owner_id !== req.user.id) {
+    return res.status(403).json({
+        error: "You are not allowed to modify this album",
+    });
+}
+const photo = await prisma.photos.findUnique({
+    where: {
+        id: photo_id,
+    },
+});
+
+if (!photo) {
+    return res.status(404).json({
+        error: "Photo not found",
+    });
+}
+
+if (photo.user_id !== req.user.id) {
+    return res.status(403).json({
+        error: "You don't own this photo",
+    });
+}
         const albumPhoto = await prisma.album_photos.create({
             data: {
                 album_id,
@@ -241,6 +355,38 @@ export const addPhotoToAlbum = async (req, res) => {
 export const removePhotoFromAlbum = async (req, res) => {
     try{
         const { album_id, photo_id } = req.body;
+const album = await prisma.albums.findUnique({
+    where: {
+        id: album_id,
+    },
+});
+if (!album) {
+    return res.status(404).json({
+        error: "Album not found",
+    });
+}
+if (album.owner_id !== req.user.id) {
+    return res.status(403).json({
+        error: "You are not allowed to modify this album",
+    });
+}
+const photo = await prisma.photos.findUnique({
+    where: {
+        id: photo_id,
+    },
+});
+
+if (!photo) {
+    return res.status(404).json({
+        error: "Photo not found",
+    });
+}
+
+if (photo.user_id !== req.user.id) {
+    return res.status(403).json({
+        error: "You don't own this photo",
+    });
+}
         await prisma.album_photos.delete({
             where: {
                 album_id_photo_id: { album_id, photo_id },
