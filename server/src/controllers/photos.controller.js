@@ -3,13 +3,21 @@ import exifr from 'exifr';
 import cloudinary from '../lib/cloudinary.js';
 
 export const getAllPhotos = async (req, res) => { 
+    const currentUserId = req.user.id;
     try {
         const photos = await prisma.photos.findMany({
             where: {
                 visibility: 'public',
-    users:{
-        deleted_at:null,
-    }
+                users:{
+                    deleted_at:null,
+                    is_private: false,
+                },
+                NOT: [
+                    {user_id: currentUserId},
+                    {
+                        likes: { some: {user_id: currentUserId} },
+                    },
+                ],
             },
             orderBy: {created_at: 'desc'},
             include: {

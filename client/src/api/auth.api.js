@@ -5,7 +5,7 @@ export const login = (credentials) => api.post("/auth/login", credentials);
 export const register = (data) => api.post("/auth/register", data);
 
 export const verifyEmail = (email, code) => api.post("/auth/verify-email", { email, code });
-
+export const resendVerificationCode = (email) => api.post("/auth/resend-verification", {email});
 export const forgotPassword = (email) =>
   api.post("/auth/forgot-password", { email });
 

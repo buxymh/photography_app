@@ -1,7 +1,8 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { verifyEmail } from "../api/auth.api";
+import { verifyEmail, resendVerificationCode } from "../api/auth.api";
 import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 export default function VerifyEmail() {
   //const navigate = useNavigate();
@@ -14,6 +15,8 @@ export default function VerifyEmail() {
   const [error, setError] = useState("");
 const { completeLogin } = useAuth();
 const navigate = useNavigate();
+const [resending, setResending] = useState(false);
+const [countdown, setCountdown] = useState(0);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -49,6 +52,39 @@ navigate("/explore", {
       setLoading(false);
     }
   }
+
+async function handleResend() {
+  setResending(true);
+  setError("");
+
+  try {
+    await resendVerificationCode(email);
+
+    setCountdown(60);
+
+    const timer = setInterval(() => {
+      setCountdown((value) => {
+        if (value <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+toast.success("A new verification code has been sent.");
+        return value - 1;
+      });
+    }, 1000);
+  } catch (err) {
+    setError(
+      err.response?.data?.error ||
+      "Unable to resend code."
+    );
+    toast.error(
+  err.response?.data?.error ||
+  "Unable to resend verification code."
+);
+  } finally {
+    setResending(false);
+  }
+}
 
 return (
   <div className="min-h-screen bg-background text-ink flex items-center justify-center px-6 relative overflow-hidden">
@@ -183,6 +219,34 @@ return (
       >
         {loading ? "Verifying..." : "Verify Email"}
       </button>
+
+<div className="mt-6 text-center">
+
+  <p className="text-sm text-muted">
+    Didn't receive the code?
+  </p>
+
+  <button
+    type="button"
+    onClick={handleResend}
+    disabled={resending || countdown > 0}
+    className="
+      mt-2
+      text-primary
+      font-medium
+      hover:underline
+      disabled:text-muted
+      disabled:no-underline
+    "
+  >
+    {countdown > 0
+      ? `Resend in ${countdown}s`
+      : resending
+      ? "Sending..."
+      : "Resend Code"}
+  </button>
+
+</div>
 
     </form>
 

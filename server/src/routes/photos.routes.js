@@ -5,7 +5,7 @@ import { authenticateToken } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-router.get('/', getAllPhotos);
+router.get('/', authenticateToken, getAllPhotos);
 router.get('/user/:userId', getPhotosByUserId);
 router.get('/:id', getPhotoById);
 router.post('/upload', authenticateToken, upload.single('image'), uploadPhoto);

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { GoogleLogin } from "@react-oauth/google";
+import { AnimatePresence, motion } from "framer-motion";
 
 export default function Login() {
   const { user, login, loginWithGoogle } = useAuth();
@@ -45,27 +46,57 @@ export default function Login() {
       
       {/* Butter-Smooth Keyframe Animations */}
       <style>{`
-        @keyframes floatSlow {
-          0%, 100% { transform: translateY(0px) rotate(2deg); }
-          50% { transform: translateY(-8px) rotate(0.5deg); }
-        }
-        @keyframes floatReverse {
-          0%, 100% { transform: translateY(0px) rotate(6deg); }
-          50% { transform: translateY(6px) rotate(7.5deg); }
-        }
-        @keyframes pulseGlow {
-          0%, 100% { opacity: 0.3; transform: scale(0.95); }
-          50% { opacity: 0.6; transform: scale(1.02); }
-        }
-        .animate-float-slow {
-          animation: floatSlow 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .animate-float-reverse {
-          animation: floatReverse 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .animate-pulse-glow {
-          animation: pulseGlow 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(2deg); }
+  50% { transform: translateY(-8px) rotate(0.5deg); }
+}
+
+@keyframes floatReverse {
+  0%, 100% { transform: translateY(0px) rotate(6deg); }
+  50% { transform: translateY(6px) rotate(7.5deg); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: .3;
+    transform: scale(.95);
+  }
+  50% {
+    opacity: .6;
+    transform: scale(1.02);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s cubic-bezier(.4,0,.2,1) infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 6s cubic-bezier(.4,0,.2,1) infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 5s cubic-bezier(.4,0,.2,1) infinite;
+}
+
+/* NEW */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-stagger {
+  opacity: 0;
+  animation: fadeUp .6s ease forwards;
+}
       `}</style>
 
       {/* Decorative Botanical Leaf Accents - Bottom Corners */}
@@ -87,18 +118,24 @@ export default function Login() {
 
       {/* Top Header */}
       <header className="relative z-10 flex items-center justify-between px-2 max-w-7xl w-full mx-auto shrink-0">
-        <div className="flex items-center gap-3 group cursor-pointer">
-          {/* Logo Mark */}
-          <div className="h-9 w-9 rounded-full border-2 border-ink flex items-center justify-center p-1 transition-transform duration-700 ease-out group-hover:rotate-180 group-hover:scale-105">
-            <div className="h-full w-full rounded-full border border-ink flex items-center justify-center">
-              <div className="h-2 w-2 bg-ink rounded-full transition-transform duration-500 ease-out group-hover:scale-125" />
-            </div>
-          </div>
-          <span className="font-bold text-xl tracking-tight text-ink transition-colors duration-300 ease-out group-hover:text-primary">Pixora</span>
-          <span className="text-[14px] text-muted font-normal hidden sm:inline ml-1 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
-            Photos that inspire.
-          </span>
-        </div>
+<div className="flex items-center gap-3 group cursor-pointer">
+  {/* Logo */}
+  <div className="h-9 w-9 rounded-full border-2 border-ink flex items-center justify-center p-1 transition-transform duration-700 ease-out group-hover:rotate-180 group-hover:scale-105">
+    <div className="h-full w-full rounded-full border border-ink flex items-center justify-center">
+      <div className="h-2 w-2 bg-ink rounded-full transition-transform duration-500 ease-out group-hover:scale-125" />
+    </div>
+  </div>
+
+  <div className="flex flex-col leading-none">
+    <span className="font-bold text-xl tracking-tight text-ink transition-colors duration-300 ease-out group-hover:text-primary">
+      Pixora
+    </span>
+
+    <span className="text-xs text-muted hidden sm:block">
+      Photos that inspire. · v1.0.0
+    </span>
+  </div>
+</div>
 
 
       </header>
@@ -109,21 +146,27 @@ export default function Login() {
           
           {/* Left Side - Login Form Section */}
           <div className="lg:col-span-5 space-y-4 max-w-md mx-auto lg:mx-0 w-full">
-            <div>
+            <div
+  className="animate-stagger"
+  style={{ animationDelay: ".05s" }}
+>
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-ink tracking-tight flex items-center gap-2 flex-wrap">
-                Glad to see
+                Welcome
                 <span className="relative inline-block text-ink italic font-serif">
-                  you again
+                  back
                 </span>
               </h1>
               <p className="text-[14px] md:text-sm text-muted mt-1.5">
-                Log in to keep your memories safe.
+                Continue capturing and sharing your moments.
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3">
               {/* Email Input */}
-              <div className="space-y-1 group cursor-text">
+<div
+  className="space-y-1 group cursor-text animate-stagger"
+  style={{ animationDelay: ".15s" }}
+>
                 <label className="block text-[14px] font-semibold text-ink group-hover:text-primary/90 group-focus-within:text-primary transition-colors duration-300 ease-out">
                   Email address
                 </label>
@@ -132,16 +175,20 @@ export default function Login() {
                   <input
                     type="email"
                     required
+                    autoFocus
                     placeholder="you@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-card border border-line hover:border-primary/60 focus:border-primary text-ink text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none transition-all duration-300 ease-out placeholder:text-muted/50 shadow-sm hover:shadow-md focus:shadow-md hover:-translate-y-0.5 focus:-translate-y-0.5"
+                    className="w-full bg-card border border-line hover:border-primary/60 focus:border-primary text-ink text-sm rounded-xl pl-10 pr-4 py-2.5 outline-none transition-all duration-300 ease-out placeholder:text-muted/50 shadow-sm hover:shadow-md focus:shadow-md hover:-translate-y-0.25 focus:-translate-y-0.5"
                   />
                 </div>
               </div>
 
               {/* Password Input */}
-              <div className="space-y-1 group cursor-text">
+<div
+  className="space-y-1 group cursor-text animate-stagger"
+  style={{ animationDelay: ".25s" }}
+>
                 <label className="block text-[14px] font-semibold text-ink group-hover:text-primary/90 group-focus-within:text-primary transition-colors duration-300 ease-out">
                   Password
                 </label>
@@ -170,7 +217,10 @@ export default function Login() {
               </div>
 
               {/* Forgot Password */}
-              <div className="text-right">
+<div
+  className="text-right animate-stagger"
+  style={{ animationDelay: ".35s" }}
+>
 <Link
   to="/forgot-password"
   className="text-sm text-primary hover:underline"
@@ -180,24 +230,42 @@ export default function Login() {
               </div>
 
               {/* Error Message */}
-              {error && (
-                <div className="p-2.5 text-[14px] rounded-xl bg-danger/10 border border-danger/20 text-danger animate-shake">
-                  {error}
-                </div>
-              )}
+<AnimatePresence>
+  {error && (
+<motion.div
+  initial={{ opacity: 0, y: -8 }}
+  animate={{
+    opacity: 1,
+    y: [0, -2, 2, -2, 0],
+    x: [0, -4, 4, -3, 3, 0],
+  }}
+  exit={{ opacity: 0 }}
+  transition={{
+    duration: 0.35,
+  }}
+      className="p-2.5 text-[14px] rounded-xl bg-danger/10 border border-danger/20 text-danger"
+    >
+      {error}
+    </motion.div>
+  )}
+</AnimatePresence>
 
               {/* Primary Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary group w-full py-2.5 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-out"
+                style={{ animationDelay: ".45s" }}
+  className="btn-primary group w-full py-2.5 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-out animate-stagger"
               >
                 <Camera className="w-4 h-4 transition-transform duration-500 ease-out group-hover:rotate-12 group-hover:scale-110" />
                 <span>{loading ? "Logging in..." : "Log in"}</span>
               </button>
 
               {/* Divider Line */}
-              <div className="relative py-0.5">
+<div
+  className="relative py-0.5 animate-stagger"
+  style={{ animationDelay: ".55s" }}
+>
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-line" />
                 </div>
@@ -207,7 +275,10 @@ export default function Login() {
               </div>
 
               {/* Social Login Buttons */}
-              <div className="grid gap-2.5">
+<div
+  className="grid gap-2.5 animate-stagger"
+  style={{ animationDelay: ".65s" }}
+>
 <div className="flex justify-center">
   <GoogleLogin
     theme="outline"
@@ -238,7 +309,10 @@ export default function Login() {
               </div>
 
               {/* Sign up prompt */}
-              <p className="text-center text-[14px] text-muted pt-1">
+<p
+  className="text-center text-[14px] text-muted pt-1 animate-stagger"
+  style={{ animationDelay: ".75s" }}
+>
                 Don't have an account?{" "}
                 <Link to="/register" className="font-semibold text-primary hover:underline transition-colors duration-200">
                   Sign up

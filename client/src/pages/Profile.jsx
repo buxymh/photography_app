@@ -155,7 +155,7 @@ import PageHeader from "../components/layout/PageHeader";
 import ProfileHeader from "../components/profile/ProfileHeader";
 import ProfileTabs from "../components/profile/ProfileTabs";
 import ProfileContent from "../components/profile/ProfileContent";
-
+import { Shield } from "lucide-react";
 import PhotoDetail from "../components/photo/PhotoDetails";
 import AlbumDetail from "../components/photo/AlbumDetail";
 import CreateAlbumModal from "../components/album/CreateAlbumModal";
@@ -361,6 +361,44 @@ if (!profile) {
             </div>
           </div>
         ))}
+      </div>
+    </PageContainer>
+  );
+}
+
+if (
+  profile.is_private &&
+  profile.can_view_profile === false
+) {
+  return (
+    <PageContainer>
+      <PageHeader title="Profile" />
+
+      <ProfileHeader
+        profile={profile}
+        isOwnProfile={false}
+      />
+
+      <div
+        className="
+          mt-6
+          rounded-3xl
+          border
+          border-line
+          bg-card
+          py-24
+          text-center
+        "
+      >
+<Shield
+  size={56}
+  strokeWidth={1.6}
+  className="mx-auto text-muted mb-5"
+/>
+
+        <h2 className="text-2xl font-semibold text-ink">
+          This profile is private
+        </h2>
       </div>
     </PageContainer>
   );

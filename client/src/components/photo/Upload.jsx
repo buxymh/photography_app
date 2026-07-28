@@ -27,12 +27,20 @@ function Upload({ onUploadSuccess }) {
   const { user: currentUser } = useAuth();
   
 useEffect(() => {
+  if (!currentUser) return;
+
   getUserById(currentUser.id)
     .then((res) => {
-      setVisibility(res.data.default_visibility);
+      setVisibility(
+        res.data.default_visibility || "public"
+      );
+
+      setCategoryId(
+        res.data.default_category_id || ""
+      );
     })
-    .catch(console.log);
-}, []);
+    .catch(console.error);
+}, [currentUser]);
 
   useEffect(() => {
     getAllCategories()
@@ -65,18 +73,30 @@ useEffect(() => {
     setError("");
     setIsSubmitting(true);
 
-    uploadPhoto(formData)
-      .then((response) => {
-        setFile(null);
-        setDescription("");
-        setCategoryId("");
-        setIsSubmitting(false);
+uploadPhoto(formData)
+  .then(async (response) => {
 
-        if (onUploadSuccess) {
-          onUploadSuccess(response.data);
-        }
-        toast.success("Photo uploaded successfully.");
-      })
+    setFile(null);
+    setDescription("");
+
+    const user = await getUserById(currentUser.id);
+
+    setVisibility(
+      user.data.default_visibility || "public"
+    );
+
+    setCategoryId(
+      user.data.default_category_id || ""
+    );
+
+    setIsSubmitting(false);
+
+    if (onUploadSuccess) {
+      onUploadSuccess(response.data);
+    }
+
+    toast.success("Photo uploaded successfully.");
+  })
       .catch((error) => {
         console.log(error);
         toast.error("Something went wrong.");

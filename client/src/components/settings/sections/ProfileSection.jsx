@@ -191,6 +191,12 @@ import SettingButton from "../../common/SettingButton";
 
 import SettingSection from "../SettingSection";
 import toast from "react-hot-toast";
+import Select from "react-select";
+import { Globe, MapPin } from "lucide-react";
+import {
+  Country,
+  City,
+} from "country-state-city";
 
 export default function ProfileSection({
   user,
@@ -205,6 +211,21 @@ export default function ProfileSection({
     city: user.city ?? "",
     country: user.country ?? "",
   });
+  const countries = Country.getAllCountries().map((country) => ({
+  value: country.isoCode,
+  label: country.name,
+}));
+
+const selectedCountry = countries.find(
+  (country) => country.label === form.country
+);
+
+const cities = selectedCountry
+  ? City.getCitiesOfCountry(selectedCountry.value).map((city) => ({
+      value: city.name,
+      label: city.name,
+    }))
+  : [];
 
 async function handleSave() {
   const loadingToast = toast.loading("Updating profile...");
@@ -252,6 +273,77 @@ async function handleSave() {
     setSaving(false);
   }
 }
+
+const selectStyles = {
+  control: (base, state) => ({
+    ...base,
+    minHeight: 46,
+    paddingLeft: 32,
+    borderRadius: 12,
+    backgroundColor: "var(--color-card)",
+    borderColor: state.isFocused
+      ? "var(--color-primary)"
+      : "var(--color-line)",
+    boxShadow: "none",
+
+    "&:hover": {
+      borderColor: "var(--color-primary)",
+    },
+  }),
+
+  singleValue: (base) => ({
+    ...base,
+    color: "var(--color-ink)",
+  }),
+
+  input: (base) => ({
+    ...base,
+    color: "var(--color-ink)",
+  }),
+
+  placeholder: (base) => ({
+    ...base,
+    color: "var(--color-muted)",
+  }),
+
+  menu: (base) => ({
+    ...base,
+    backgroundColor: "var(--color-card)",
+    border: "1px solid var(--color-line)",
+    borderRadius: 12,
+    overflow: "hidden",
+    zIndex: 9999,
+  }),
+
+  option: (base, state) => ({
+    ...base,
+    backgroundColor: state.isSelected
+      ? "var(--color-primary)"
+      : state.isFocused
+      ? "var(--color-primary-light)"
+      : "transparent",
+
+    color: state.isSelected
+      ? "#fff"
+      : "var(--color-ink)",
+
+    cursor: "pointer",
+  }),
+
+  dropdownIndicator: (base) => ({
+    ...base,
+    color: "var(--color-muted)",
+  }),
+
+  indicatorSeparator: () => ({
+    display: "none",
+  }),
+
+  menuPortal: (base) => ({
+    ...base,
+    zIndex: 9999,
+  }),
+};
 
   return (
     <SettingSection
@@ -343,31 +435,107 @@ async function handleSave() {
           }
         />
 
-        <div className="grid grid-cols-2 gap-6">
+<div className="grid grid-cols-2 gap-6">
 
-          <SettingInput
-            label="City"
-            value={form.city}
-            onChange={(e) =>
-              setForm((prev) => ({
-                ...prev,
-                city: e.target.value,
-              }))
-            }
-          />
+  {/* Country */}
 
-          <SettingInput
-            label="Country"
-            value={form.country}
-            onChange={(e) =>
-              setForm((prev) => ({
-                ...prev,
-                country: e.target.value,
-              }))
-            }
-          />
+  <div className="space-y-2">
 
-        </div>
+    <label className="text-sm font-medium text-ink">
+      Country
+    </label>
+
+    <div className="relative">
+
+      <Globe
+        className="
+          absolute
+          left-3.5
+          top-1/2
+          -translate-y-1/2
+          h-4
+          w-4
+          text-muted
+          z-10
+          pointer-events-none
+        "
+      />
+
+      <Select
+        options={countries}
+        value={
+          countries.find(
+            (c) => c.label === form.country
+          ) || null
+        }
+        onChange={(selected) =>
+          setForm((prev) => ({
+            ...prev,
+            country: selected.label,
+            city: "",
+          }))
+        }
+        placeholder="Select country..."
+        isSearchable
+        styles={selectStyles}
+        menuPortalTarget={document.body}
+        menuPosition="fixed"
+      />
+
+    </div>
+
+  </div>
+
+  {/* City */}
+
+  <div className="space-y-2">
+
+    <label className="text-sm font-medium text-ink">
+      City
+    </label>
+
+    <div className="relative">
+
+      <MapPin
+        className="
+          absolute
+          left-3.5
+          top-1/2
+          -translate-y-1/2
+          h-4
+          w-4
+          text-muted
+          z-10
+          pointer-events-none
+        "
+      />
+
+      <Select
+        options={cities}
+        value={
+          cities.find(
+            (c) => c.value === form.city
+          ) || null
+        }
+        onChange={(selected) =>
+          setForm((prev) => ({
+            ...prev,
+            city: selected.value,
+          }))
+        }
+        placeholder="Select city..."
+        isSearchable
+        isDisabled={!form.country}
+        styles={selectStyles}
+        menuPortalTarget={document.body}
+        menuPosition="fixed"
+      />
+
+    </div>
+
+  </div>
+
+</div>
 
         <div className="flex justify-end">
 

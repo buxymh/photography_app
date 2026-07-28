@@ -249,13 +249,41 @@ async function handleDeclineInvitation(invitationId) {
 
         </div>
 
-        {loading ? (
+{loading ? (
 
-          <div className="py-20 text-center text-muted">
-            Loading notifications...
-          </div>
+  <div
+    className="
+      bg-card
+      border
+      border-line
+      rounded-3xl
+      py-18
+      flex
+      flex-col
+      items-center
+      justify-center
+    "
+  >
 
-        ) : notifications.length === 0 ? (
+    <div
+      className="
+        h-10
+        w-10
+        rounded-full
+        border-4
+        border-line
+        border-t-primary
+        animate-spin
+      "
+    />
+
+    <p className="mt-6 text-muted">
+      Loading notifications...
+    </p>
+
+  </div>
+
+) : notifications.length === 0 ? (
 
 /*
 {loading ? (

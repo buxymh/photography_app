@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma.js';
 import cloudinary from '../lib/cloudinary.js';
+import bcrypt from "bcrypt";
 
 export const getAllUsers = async (req, res) => {
     try{
@@ -29,17 +30,30 @@ export const getUserById = async (req, res) => {
         const user = await prisma.users.findUnique({
     where: { id },
 
-    select: {
-        id: true,
-        username: true,
-        display_name: true,
-        avatar_url: true,
-        bio: true,
-        city: true,
-        country: true,
-        joined_at: true,
-        is_private: true,
-    },
+select: {
+    id: true,
+    username: true,
+    email: true,
+    email_verified: true,
+    google_id: true,
+    display_name: true,
+    avatar_url: true,
+    bio: true,
+    city: true,
+    country: true,
+    joined_at: true,
+
+    is_private: true,
+
+    default_category_id: true,
+    default_visibility: true,
+
+    auto_extract_exif: true,
+    show_exif_data: true,
+
+    notify_on_like: true,
+    notify_on_comment: true,
+}
 });
         if (!user) {
             return res.status(404).json({ error: 'user not found' });
@@ -93,6 +107,7 @@ const normalizedDisplayName = display_name?.trim();
 const normalizedBio = bio?.trim();
 const normalizedCity = city?.trim();
 const normalizedCountry = country?.trim();
+console.log(req.body);
         const updatedUser = await prisma.users.update({
             where: {id},
             /*
@@ -112,10 +127,10 @@ const normalizedCountry = country?.trim();
             }
             */
 data: {
-    ...(display_name !== undefined && { normalizedDisplayName }),
-    ...(bio !== undefined && { normalizedBio }),
-    ...(city !== undefined && { normalizedCity }),
-    ...(country !== undefined && { normalizedCountry }),
+    ...(display_name !== undefined && { display_name: normalizedDisplayName }),
+    ...(bio !== undefined && { bio: normalizedBio }),
+    ...(city !== undefined && { city: normalizedCity }),
+    ...(country !== undefined && { country: normalizedCountry }),
     ...(is_private !== undefined && { is_private }),
     ...(default_category_id !== undefined && { default_category_id }),
     ...(default_visibility !== undefined && { default_visibility }),
@@ -186,7 +201,8 @@ export const deleteUser = async (req, res) => {
 export const getUserProfile = async (req, res) => {
   try {
     const { id } = req.params;
-
+const viewerId = req.user?.id;
+const isOwner = viewerId === id;
     const userProfile = await prisma.users.findUnique({
       where: { id },
 
@@ -271,6 +287,33 @@ const albums = userProfile.albums.map((album) => ({
     null,
 }));
 
+if (
+    userProfile.is_private &&
+    !isOwner
+) {
+    return res.json({
+        id: userProfile.id,
+        username: userProfile.username,
+        display_name: userProfile.display_name,
+        avatar_url: userProfile.avatar_url,
+        bio: userProfile.bio,
+        city: userProfile.city,
+        country: userProfile.country,
+        can_view_profile: false,
+        is_private: true,
+
+        photos: [],
+        albums: [],
+        favorites: [],
+
+  photos_count: userProfile._count.photos,
+
+  albums_count: userProfile._count.albums,
+
+  likes_received: likesReceived,
+    });
+}
+
 res.json({
   ...userProfile,
 
@@ -281,6 +324,7 @@ res.json({
   albums_count: userProfile._count.albums,
 
   likes_received: likesReceived,
+  can_view_profile: true,
 });
   } catch (error) {
     console.log(error);
@@ -370,5 +414,107 @@ if (req.user.id !== req.params.id) {
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: 'error uploading avatar' });
+  }
+};
+
+export const updatePassword = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (req.user.id !== id) {
+      return res.status(403).json({
+        error: "You are not allowed to modify this account.",
+      });
+    }
+
+    const {
+      current_password,
+      new_password,
+    } = req.body;
+
+    if (!new_password) {
+      return res.status(400).json({
+        error: "New password is required.",
+      });
+    }
+
+    const user = await prisma.users.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User not found.",
+      });
+    }
+
+    // Google account
+    if (user.google_id) {
+      return res.status(400).json({
+        error:
+          "This account uses Google Sign-In. Password changes are not available.",
+      });
+    }
+
+    if (!current_password) {
+      return res.status(400).json({
+        error: "Current password is required.",
+      });
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      current_password,
+      user.password_hash
+    );
+
+    if (!passwordMatches) {
+      return res.status(400).json({
+        error: "Current password is incorrect.",
+      });
+    }
+
+    const samePassword = await bcrypt.compare(
+      new_password,
+      user.password_hash
+    );
+
+    if (samePassword) {
+      return res.status(400).json({
+        error:
+          "New password must be different from your current password.",
+      });
+    }
+
+    // Optional password strength
+    if (new_password.length < 8) {
+      return res.status(400).json({
+        error:
+          "Password must contain at least 8 characters.",
+      });
+    }
+
+    const password_hash = await bcrypt.hash(
+      new_password,
+      10
+    );
+
+    await prisma.users.update({
+      where: { id },
+      data: {
+        password_hash,
+        updated_at: new Date(),
+      },
+    });
+
+    return res.json({
+      message: "Password updated successfully.",
+    });
+
+  } catch (error) {
+    console.log(error);
+
+    return res.status(500).json({
+      error: "Error updating password.",
+    });
   }
 };

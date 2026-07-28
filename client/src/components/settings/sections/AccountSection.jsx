@@ -1,45 +1,13 @@
-import { useState } from "react";
-
-import { updateEmail } from "../../../api/users.api";
-
+import { useNavigate } from "react-router-dom";
 import SettingSection from "../SettingSection";
-
 import SettingInput from "../../common/SettingInput";
 import SettingButton from "../../common/SettingButton";
-import toast from "react-hot-toast";
 
 export default function AccountSection({
   user,
-  setUser,
 }) {
-  const [email, setEmail] = useState(user.email);
-  const [saving, setSaving] = useState(false);
 
-async function handleSave() {
-  const loadingToast = toast.loading("Updating email...");
-
-  setSaving(true);
-
-  try {
-    const response = await updateEmail(user.id, {
-      email,
-    });
-
-    setUser(response.data);
-
-    toast.success("Email updated successfully.", {
-      id: loadingToast,
-    });
-  } catch (error) {
-    console.error(error);
-
-    toast.error("Failed to update email.", {
-      id: loadingToast,
-    });
-  } finally {
-    setSaving(false);
-  }
-}
+  const navigate = useNavigate();
 
   return (
     <SettingSection
@@ -53,11 +21,11 @@ async function handleSave() {
 
         <div>
 
-          <SettingInput
-            label="Email Address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+<SettingInput
+  label="Email Address"
+  value={user.email ?? ""}
+  readOnly
+/>
 
           <div className="mt-3 flex items-center gap-2 text-sm">
 
@@ -97,9 +65,17 @@ async function handleSave() {
 
           </div>
 
-          <SettingButton disabled>
-            Change Password
-          </SettingButton>
+{user.google_id ? (
+  <SettingButton disabled>
+    Managed by Google
+  </SettingButton>
+) : (
+  <SettingButton
+    onClick={() => navigate("/change-password")}
+  >
+    Change Password
+  </SettingButton>
+)}
 
         </div>
 
@@ -122,17 +98,6 @@ async function handleSave() {
           <SettingButton disabled>
             Enable
           </SettingButton>
-
-        </div>
-
-        <div className="flex justify-end">
-
-<SettingButton
-  onClick={handleSave}
-  disabled={saving}
->
-  {saving ? "Saving..." : "Save Changes"}
-</SettingButton>
 
         </div>
 

@@ -342,25 +342,48 @@ useEffect(() => {
   };
 }, [user, storage]);
 
-getUserById(currentUser.id)
-  .then((res) => setUser(res.data))
-  .catch((error) => {
-    console.error(error);
-  });
+useEffect(() => {
+  if (!currentUser) return;
 
-getAllCategories()
-  .then((res) => setCategories(res.data))
-  .catch((error) => {
-    console.error(error);
-  });
+  getUserById(currentUser.id)
+    .then((res) => setUser(res.data))
+    .catch(console.error);
 
-getUserStorageUsage(currentUser.id)
-  .then((res) => setStorage(res.data))
-  .catch((error) => {
-    console.error(error);
-  });
+  getAllCategories()
+    .then((res) => setCategories(res.data))
+    .catch(console.error);
 
-  if (!user || !storage) return null;
+  getUserStorageUsage(currentUser.id)
+    .then((res) => setStorage(res.data))
+    .catch(console.error);
+
+}, [currentUser]);
+
+  if (!user || !storage) {
+  return (
+    <PageContainer>
+      <PageHeader title="Settings" />
+
+      <div className="flex flex-col items-center justify-center py-32">
+        <div
+          className="
+            h-10
+            w-10
+            rounded-full
+            border-4
+            border-line
+            border-t-primary
+            animate-spin
+          "
+        />
+
+        <p className="mt-6 text-muted text-sm">
+          Loading your settings...
+        </p>
+      </div>
+    </PageContainer>
+  );
+}
 
   return (
     <PageContainer>

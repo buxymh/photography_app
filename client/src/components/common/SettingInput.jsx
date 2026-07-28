@@ -2,6 +2,7 @@ export default function SettingInput({
   label,
   value,
   onChange,
+  readOnly,
   placeholder = "",
   type = "text",
 }) {
@@ -15,6 +16,7 @@ export default function SettingInput({
         type={type}
         value={value}
         onChange={onChange}
+        readOnly={readOnly}
         placeholder={placeholder}
         className="
           w-full
@@ -27,6 +29,9 @@ export default function SettingInput({
           outline-none
           transition
           focus:border-primary
+          bg-surface
+          text-muted
+          cursor-default
         "
       />
     </div>

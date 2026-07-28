@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { GoogleLogin } from "@react-oauth/google";
+import Select from "react-select";
+import { Globe, MapPin } from "lucide-react";
 
 export default function Register() {
   const { user, register, registerWithGoogle } = useAuth();
@@ -64,39 +66,232 @@ try {
 }
   }
 
-const countries = Country.getAllCountries();
+const countries = Country.getAllCountries().map((country) => ({
+  value: country.isoCode,
+  label: country.name,
+}));
 
 const cities = country
-  ? City.getCitiesOfCountry(country)
+  ? City.getCitiesOfCountry(country).map((city) => ({
+      value: city.name,
+      label: city.name,
+    }))
   : [];
+
+const today = new Date();
+
+const maxBirthDate = new Date(
+  today.getFullYear() - 14,
+  today.getMonth(),
+  today.getDate()
+)
+  .toISOString()
+  .split("T")[0];
+
+const getPasswordStrength = (password) => {
+  if (!password)
+    return {
+      text: "",
+      color: "",
+      width: "0%",
+    };
+
+  const hasNumber = /\d/.test(password);
+  const hasSpecial = /[^A-Za-z0-9]/.test(password);
+
+  if (password.length < 6) {
+    return {
+      text: "Too short",
+      color: "bg-danger",
+      width: "25%",
+    };
+  }
+
+  if (!hasNumber && !hasSpecial) {
+    return {
+      text: "Weak",
+      color: "bg-danger",
+      width: "40%",
+    };
+  }
+
+  if (hasNumber !== hasSpecial) {
+    return {
+      text: "Medium",
+      color: "bg-yellow-500",
+      width: "70%",
+    };
+  }
+
+  return {
+    text: "Strong",
+    color: "bg-primary",
+    width: "100%",
+  };
+};
+
+const passwordStrength = getPasswordStrength(password);
+
+const selectStyles = {
+  control: (base, state) => ({
+    ...base,
+    minHeight: 42,
+    paddingLeft: 30,
+    borderRadius: 12,
+    backgroundColor: "var(--color-card)",
+    borderColor: state.isFocused
+      ? "var(--color-primary)"
+      : "var(--color-line)",
+    color: "var(--color-ink)",
+    boxShadow: "none",
+    transition: "all .25s ease",
+
+    "&:hover": {
+      borderColor: "var(--color-primary)",
+    },
+  }),
+
+  valueContainer: (base) => ({
+    ...base,
+    color: "var(--color-ink)",
+  }),
+
+  singleValue: (base) => ({
+    ...base,
+    color: "var(--color-ink)",
+  }),
+
+  placeholder: (base) => ({
+    ...base,
+    color: "var(--color-muted)",
+  }),
+
+  input: (base) => ({
+    ...base,
+    color: "var(--color-ink)",
+  }),
+
+  menu: (base) => ({
+    ...base,
+    backgroundColor: "var(--color-card)",
+    border: "1px solid var(--color-line)",
+    borderRadius: 12,
+    overflow: "hidden",
+    boxShadow: "0 10px 25px rgba(0,0,0,.15)",
+    zIndex: 9999,
+  }),
+
+  menuList: (base) => ({
+    ...base,
+    padding: 6,
+  }),
+
+  option: (base, state) => ({
+    ...base,
+    borderRadius: 8,
+    cursor: "pointer",
+    transition: "all .2s ease",
+
+    backgroundColor: state.isSelected
+      ? "var(--color-primary)"
+      : state.isFocused
+      ? "var(--color-primary-light)"
+      : "transparent",
+
+    color: state.isSelected
+      ? "#fff"
+      : "var(--color-ink)",
+
+    "&:active": {
+      backgroundColor: "var(--color-primary-light)",
+    },
+  }),
+
+  dropdownIndicator: (base) => ({
+    ...base,
+    color: "var(--color-muted)",
+
+    "&:hover": {
+      color: "var(--color-primary)",
+    },
+  }),
+
+  clearIndicator: (base) => ({
+    ...base,
+    color: "var(--color-muted)",
+  }),
+
+  indicatorSeparator: () => ({
+    display: "none",
+  }),
+
+  menuPortal: (base) => ({
+    ...base,
+    zIndex: 9999,
+  }),
+};
 
   return (
     <div className="h-screen w-screen bg-background text-ink flex flex-col justify-between overflow-hidden font-sans select-none p-4 md:px-6 md:pt-5 md:pb-2">
       
       {/* Butter-Smooth Keyframe Animations */}
-      <style>{`
-        @keyframes floatSlow {
-          0%, 100% { transform: translateY(0px) rotate(2deg); }
-          50% { transform: translateY(-8px) rotate(0.5deg); }
-        }
-        @keyframes floatReverse {
-          0%, 100% { transform: translateY(0px) rotate(6deg); }
-          50% { transform: translateY(6px) rotate(7.5deg); }
-        }
-        @keyframes pulseGlow {
-          0%, 100% { opacity: 0.3; transform: scale(0.95); }
-          50% { opacity: 0.6; transform: scale(1.02); }
-        }
-        .animate-float-slow {
-          animation: floatSlow 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .animate-float-reverse {
-          animation: floatReverse 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .animate-pulse-glow {
-          animation: pulseGlow 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-      `}</style>
+<style>{`
+  @keyframes floatSlow {
+    0%,100% { transform:translateY(0) rotate(2deg); }
+    50% { transform:translateY(-8px) rotate(.5deg); }
+  }
+
+  @keyframes floatReverse {
+    0%,100% { transform:translateY(0) rotate(6deg); }
+    50% { transform:translateY(6px) rotate(7.5deg); }
+  }
+
+  @keyframes pulseGlow {
+    0%,100% { opacity:.3; transform:scale(.95); }
+    50% { opacity:.6; transform:scale(1.02); }
+  }
+
+  .animate-float-slow {
+    animation: floatSlow 7s cubic-bezier(.4,0,.2,1) infinite;
+  }
+
+  .animate-float-reverse {
+    animation: floatReverse 6s cubic-bezier(.4,0,.2,1) infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulseGlow 5s cubic-bezier(.4,0,.2,1) infinite;
+  }
+
+  @keyframes shakeError {
+    0%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+    100%{transform:translateX(0)}
+  }
+
+  .animate-error{
+    animation:shakeError .45s ease;
+  }
+
+  @keyframes fadeUp{
+    from{
+      opacity:0;
+      transform:translateY(18px);
+    }
+    to{
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+
+  .animate-stagger{
+    opacity:0;
+    animation:fadeUp .55s ease forwards;
+  }
+`}</style>
 
       {/* Decorative Botanical Leaf Accents - Bottom Corners */}
       <div className="absolute bottom-0 left-0 w-32 md:w-44 opacity-25 pointer-events-none select-none transition-opacity duration-700 ease-out hover:opacity-50">
@@ -117,18 +312,24 @@ const cities = country
 
       {/* Top Header */}
       <header className="relative z-10 flex items-center justify-between px-2 max-w-7xl w-full mx-auto shrink-0">
-        <div className="flex items-center gap-3 group cursor-pointer">
-          {/* Logo Mark */}
-          <div className="h-9 w-9 rounded-full border-2 border-ink flex items-center justify-center p-1 transition-transform duration-700 ease-out group-hover:rotate-180 group-hover:scale-105">
-            <div className="h-full w-full rounded-full border border-ink flex items-center justify-center">
-              <div className="h-2 w-2 bg-ink rounded-full transition-transform duration-500 ease-out group-hover:scale-125" />
-            </div>
-          </div>
-          <span className="font-bold text-xl tracking-tight text-ink transition-colors duration-300 ease-out group-hover:text-primary">Pixora</span>
-          <span className="text-[14.5px] text-muted font-normal hidden sm:inline ml-1 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
-            Photos that inspire.
-          </span>
-        </div>
+<div className="flex items-center gap-3 group cursor-pointer">
+  {/* Logo */}
+  <div className="h-9 w-9 rounded-full border-2 border-ink flex items-center justify-center p-1 transition-transform duration-700 ease-out group-hover:rotate-180 group-hover:scale-105">
+    <div className="h-full w-full rounded-full border border-ink flex items-center justify-center">
+      <div className="h-2 w-2 bg-ink rounded-full transition-transform duration-500 ease-out group-hover:scale-125" />
+    </div>
+  </div>
+
+  <div className="flex flex-col leading-none">
+    <span className="font-bold text-xl tracking-tight text-ink transition-colors duration-300 ease-out group-hover:text-primary">
+      Pixora
+    </span>
+
+    <span className="text-xs text-muted hidden sm:block">
+      Photos that inspire. · v1.0.0
+    </span>
+  </div>
+</div>
       </header>
 
       {/* Main Content Area */}
@@ -137,7 +338,10 @@ const cities = country
           
           {/* Left Side - Register Form Section */}
           <div className="lg:col-span-6 xl:col-span-5 space-y-3 max-w-md mx-auto lg:mx-0 w-full">
-            <div>
+            <div
+  className="animate-stagger"
+  style={{ animationDelay: "0.05s" }}
+>
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-ink tracking-tight flex items-center gap-2 flex-wrap">
                 Join this
                 <span className="relative inline-block text-ink italic font-serif">
@@ -149,12 +353,19 @@ const cities = country
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-2.5">
+<form
+  onSubmit={handleSubmit}
+  className="space-y-2.5 animate-stagger"
+  style={{ animationDelay: ".15s" }}
+>
               {/* Row 1: Full Name & Username */}
-              <div className="grid grid-cols-2 gap-2.5">
+<div
+  className="grid grid-cols-2 gap-2.5 animate-stagger"
+  style={{ animationDelay: ".25s" }}
+>
                 {/* Full Name Input */}
                 <div className="space-y-1 group cursor-text">
-                  <label className="block text-[14.5px] font-semibold text-ink group-hover:text-primary/90 group-focus-within:text-primary transition-colors duration-300 ease-out">
+                  <label className="block  text-[14.5px] font-semibold text-ink group-hover:text-primary/90 group-focus-within:text-primary transition-colors duration-300 ease-out">
                     Full name
                   </label>
                   <div className="relative">
@@ -162,6 +373,7 @@ const cities = country
                     <input
                       type="text"
                       required
+                      autoFocus
                       placeholder="Jane Doe"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
@@ -190,7 +402,10 @@ const cities = country
               </div>
 
               {/* Row 2: Email & Date of Birth */}
-              <div className="grid grid-cols-2 gap-2.5">
+<div
+  className="grid grid-cols-2 gap-2.5 animate-stagger"
+  style={{ animationDelay: ".35s" }}
+>
                 {/* Email Input */}
                 <div className="space-y-1 group cursor-text">
                   <label className="block text-[14.5px] font-semibold text-ink group-hover:text-primary/90 group-focus-within:text-primary transition-colors duration-300 ease-out">
@@ -216,18 +431,22 @@ const cities = country
                   </label>
                   <div className="relative">
                     <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted group-hover:text-primary/80 group-focus-within:text-primary transition-colors duration-300 ease-out pointer-events-none" />
-                    <input
-                      type="date"
-                      required
-                      value={dob}
-                      onChange={(e) => setDob(e.target.value)}
+<input
+  type="date"
+  required
+  max={maxBirthDate}
+  value={dob}
+  onChange={(e) => setDob(e.target.value)}
                       className="w-full bg-card border border-line hover:border-primary/60 focus:border-primary text-ink text-sm rounded-xl pl-10 pr-3 py-2 outline-none transition-all duration-300 ease-out placeholder:text-muted/50 shadow-sm hover:shadow-md focus:shadow-md hover:-translate-y-0.5 focus:-translate-y-0.5"
                     />
                   </div>
                 </div>
               </div>
 
-<div className="grid grid-cols-2 gap-2.5">
+<div
+  className="grid grid-cols-2 gap-2.5 animate-stagger"
+  style={{ animationDelay: ".45s" }}
+>
 
   {/* Country */}
 
@@ -236,39 +455,42 @@ const cities = country
       Country
     </label>
 
-    <select
-      required
-      value={country}
-      onChange={(e) => {
-        setCountry(e.target.value);
-        setCity("");
-      }}
-      className="
-        w-full
-        bg-card
-        border
-        border-line
-        hover:border-primary/60
-        focus:border-primary
-        rounded-xl
-        px-3
-        py-2
-        text-sm
-        outline-none
-        transition-all
-      "
-    >
-      <option value="">Select country</option>
+<div className="relative group">
+  <Globe
+    className="
+      absolute
+      left-3.5
+      top-1/2
+      -translate-y-1/2
+      h-4
+      w-4
+      text-muted
+      pointer-events-none
+      z-10
+      transition-colors
+      duration-300
+      group-hover:text-primary/80
+    "
+  />
 
-      {countries.map((country) => (
-        <option
-          key={country.isoCode}
-          value={country.isoCode}
-        >
-          {country.name}
-        </option>
-      ))}
-    </select>
+  <Select
+    options={countries}
+    value={
+      countries.find((c) => c.value === country) ||
+      null
+    }
+    onChange={(selected) => {
+      setCountry(selected.value);
+      setCity("");
+    }}
+    placeholder="Select country..."
+    isSearchable
+    styles={selectStyles}
+    menuPortalTarget={document.body}
+    menuPosition="fixed"
+  />
+</div>
+
   </div>
 
   {/* City */}
@@ -278,44 +500,51 @@ const cities = country
       City
     </label>
 
-    <select
-      required
-      disabled={!country}
-      value={city}
-      onChange={(e) => setCity(e.target.value)}
-      className="
-        w-full
-        bg-card
-        border
-        border-line
-        hover:border-primary/60
-        focus:border-primary
-        rounded-xl
-        px-3
-        py-2
-        text-sm
-        outline-none
-        transition-all
-        disabled:opacity-50
-      "
-    >
-      <option value="">Select city</option>
+<div className="relative group">
+  <MapPin
+    className="
+      absolute
+      left-3.5
+      top-1/2
+      -translate-y-1/2
+      h-4
+      w-4
+      text-muted
+      pointer-events-none
+      z-10
+      transition-colors
+      duration-300
+      group-hover:text-primary/80
+    "
+  />
 
-      {cities.map((city) => (
-        <option
-        key={city.latitude + city.longitude}
-          value={city.name}
-        >
-          {city.name}
-        </option>
-      ))}
-    </select>
+  <Select
+    options={cities}
+    value={
+      cities.find((c) => c.value === city) ||
+      null
+    }
+    onChange={(selected) =>
+      setCity(selected.value)
+    }
+    placeholder="Select city..."
+    isSearchable
+    isDisabled={!country}
+    styles={selectStyles}
+    menuPortalTarget={document.body}
+    menuPosition="fixed"
+  />
+</div>
+
   </div>
 
 </div>
 
               {/* Password Input */}
-              <div className="space-y-1 group cursor-text">
+<div
+  className="space-y-1 group cursor-text animate-stagger"
+  style={{ animationDelay: ".55s" }}
+>
                 <label className="block text-[14.5px] font-semibold text-ink group-hover:text-primary/90 group-focus-within:text-primary transition-colors duration-300 ease-out">
                   Password
                 </label>
@@ -341,27 +570,65 @@ const cities = country
                     )}
                   </button>
                 </div>
+                <div className="mt-2 space-y-1">
+  <div className="w-full h-1.5 rounded-full bg-line overflow-hidden">
+    <div
+      className={`h-full rounded-full transition-all duration-300 ${passwordStrength.color}`}
+      style={{ width: passwordStrength.width }}
+    />
+  </div>
+
+  <div className="flex justify-between text-xs">
+    <span className="text-muted">
+      {passwordStrength.text}
+    </span>
+
+    <span className="text-muted">
+      Requires:
+      <span className={/\d/.test(password) ? "text-primary" : ""}>
+        {" "}numbers
+      </span>
+      {" • "}
+      <span
+        className={
+          /[^A-Za-z0-9]/.test(password)
+            ? "text-primary"
+            : ""
+        }
+      >
+        special charaters
+      </span>
+    </span>
+  </div>
+</div>
               </div>
 
               {/* Error Message */}
               {error && (
-                <div className="p-2 text-[14.5px] rounded-xl bg-danger/10 border border-danger/20 text-danger animate-shake">
+<div
+  className="p-2 text-[14.5px] rounded-xl bg-danger/10 border border-danger/20 text-danger animate-error animate-stagger"
+  style={{ animationDelay: ".65s" }}
+>
                   {error}
                 </div>
               )}
 
               {/* Primary Submit Button */}
-              <button
+<button
+  style={{ animationDelay: ".70s" }}
                 type="submit"
                 disabled={loading}
-                className="btn-primary group w-full py-2.5 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-out mt-1"
+                className="animate-stagger btn-primary group w-full py-2.5 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-out mt-1"
               >
                 <UserPlus className="w-4 h-4 transition-transform duration-500 ease-out group-hover:scale-110" />
                 <span>{loading ? "Creating account..." : "Create account"}</span>
               </button>
 
               {/* Divider Line */}
-              <div className="relative py-0.5">
+<div
+  className="relative py-0.5 animate-stagger"
+  style={{ animationDelay: ".80s" }}
+>
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-line" />
                 </div>
@@ -371,7 +638,10 @@ const cities = country
               </div>
 
               {/* Social Login Buttons */}
-              <div className="grid gap-2.5">
+<div
+  className="grid gap-2.5 animate-stagger"
+  style={{ animationDelay: ".90s" }}
+>
                 <div className="flex justify-center">
   <GoogleLogin
     theme="outline"
@@ -416,7 +686,10 @@ const cities = country
               </div>
         
               {/* Log in prompt */}
-              <p className="text-center text-[14.5px] text-muted pt-1">
+<p
+  className="text-center text-[14.5px] text-muted pt-1 animate-stagger"
+  style={{ animationDelay: "1s" }}
+>
                 Already have an account?{" "}
                 <Link to="/login" className="font-semibold text-primary hover:underline transition-colors duration-200">
                   Log in

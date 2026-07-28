@@ -12,3 +12,5 @@ export const uploadAvatar = (id, formData) =>
   api.post(`/users/${id}/avatar`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
+export const updatePassword = (id, data) =>
+  api.patch(`/users/${id}/password`, data);

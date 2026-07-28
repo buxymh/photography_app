@@ -2,7 +2,7 @@ function PageContainer({ children }) {
   return (
     <main
       className="
-        px-5
+        px-2
         pt-4
         pb-10
         max-w-[1700px]

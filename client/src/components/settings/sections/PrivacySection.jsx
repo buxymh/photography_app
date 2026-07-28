@@ -12,7 +12,7 @@ export default function PrivacySection({
   setUser,
 }) {
   const [isPrivate, setIsPrivate] = useState(user.is_private);
-  const [showExif, setShowExif] = useState(user.show_exif_data);
+  //const [showExif, setShowExif] = useState(user.show_exif_data);
   const [saving, setSaving] = useState(false);
 
 async function handleSave() {
@@ -25,7 +25,7 @@ async function handleSave() {
   try {
     const response = await updateUser(user.id, {
       is_private: isPrivate,
-      show_exif_data: showExif,
+      //show_exif_data: showExif,
     });
 
     setUser(response.data);
@@ -76,26 +76,29 @@ async function handleSave() {
 
         </div>
 
-        <div className="flex items-center justify-between">
+<div className="flex items-center justify-between opacity-60">
 
-          <div>
+  <div>
 
-            <h3 className="font-medium text-ink">
-              Show EXIF Data
-            </h3>
+    <h3 className="font-medium text-ink">
+      Show EXIF Data
+    </h3>
 
-            <p className="text-sm text-muted mt-1">
-              Display camera information publicly on your photos.
-            </p>
+    <p className="text-sm text-muted mt-1">
+      Display camera information beneath your photos.
+      <span className="ml-2 italic">
+        (Coming soon)
+      </span>
+    </p>
 
-          </div>
+  </div>
 
-          <ToggleSwitch
-            checked={showExif}
-            onChange={setShowExif}
-          />
+  <ToggleSwitch
+    checked={true}
+    disabled
+  />
 
-        </div>
+</div>
 
         <div className="flex justify-end">
 

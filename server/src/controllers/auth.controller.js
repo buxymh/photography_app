@@ -55,6 +55,31 @@ export const register = async (req, res) => {
       });
     }
 
+const birthDate = new Date(date_of_birth);
+
+const today = new Date();
+
+let age =
+  today.getFullYear() - birthDate.getFullYear();
+
+const monthDifference =
+  today.getMonth() - birthDate.getMonth();
+
+if (
+  monthDifference < 0 ||
+  (monthDifference === 0 &&
+    today.getDate() < birthDate.getDate())
+) {
+  age--;
+}
+
+if (age < 14) {
+  return res.status(400).json({
+    error:
+      "You must be at least 14 years old to create an account.",
+  });
+}
+
 const verificationCode = Math.floor(
   100000 + Math.random() * 900000
 ).toString();
@@ -285,6 +310,81 @@ export const verifyEmail = async (req, res) => {
 
     res.status(500).json({
       error: "Email verification failed.",
+    });
+  }
+};
+
+export const resendVerificationCode = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        error: "Email is required.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await prisma.users.findUnique({
+      where: {
+        email: normalizedEmail,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User not found.",
+      });
+    }
+
+    if (user.email_verified) {
+      return res.status(400).json({
+        error: "Email is already verified.",
+      });
+    }
+
+    const verificationCode = Math.floor(
+      100000 + Math.random() * 900000
+    ).toString();
+
+    const verificationExpiry = new Date(
+      Date.now() + 10 * 60 * 1000
+    );
+
+    await prisma.users.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        verification_code: verificationCode,
+        verification_expiry: verificationExpiry,
+      },
+    });
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: normalizedEmail,
+      subject: "Verify your Pixora account",
+      html: `
+        <h2>Verify your Pixora account</h2>
+
+        <p>Your new verification code is:</p>
+
+        <h1>${verificationCode}</h1>
+
+        <p>This code expires in 10 minutes.</p>
+      `,
+    });
+
+    res.json({
+      message: "Verification code sent successfully.",
+    });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      error: "Failed to resend verification code.",
     });
   }
 };

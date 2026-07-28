@@ -52,12 +52,11 @@ export default function Sidebar() {
     <aside
       className="
         fixed
-        left-1.5
-        top-2
-        bottom-2
-        w-20
+        left-0
+        top-0
+        bottom-0
+        w-18
         lg:w-22
-        rounded-[20px]
         border
         border-line
         bg-card/95
@@ -103,11 +102,12 @@ export default function Sidebar() {
 
         <span
           className="
-            mt-3
+            mt-2
             text-[11px]
             tracking-[0.18em]
             font-semibold
             text-muted
+            mb-0
           "
         >
           PIXORA
@@ -121,14 +121,13 @@ export default function Sidebar() {
           <NavLink
             key={name}
             to={path}
-            title={name}
             className={({ isActive }) =>
               `
                 group
                 relative
-                w-14
-                h-14
-                rounded-2xl
+                w-12
+                h-12
+                rounded-xl
                 flex
                 items-center
                 justify-center
@@ -145,24 +144,27 @@ export default function Sidebar() {
             <Icon size={22} />
 
             <span
-              className="
-                absolute
-                left-[72px]
-                whitespace-nowrap
-                rounded-xl
-                bg-ink
-                text-white
-                text-xs
-                px-3
-                py-1.5
-                opacity-0
-                translate-x-2
-                pointer-events-none
-                transition-all
-                duration-200
-                group-hover:opacity-100
-                group-hover:translate-x-0
-              "
+className="
+  absolute
+  left-[72px]
+  whitespace-nowrap
+  rounded-xl
+  bg-card
+  text-ink
+  border
+  border-line
+  shadow-lg
+  text-xs
+  px-3
+  py-1.5
+  opacity-0
+  translate-x-2
+  pointer-events-none
+  transition-all
+  duration-200
+  group-hover:opacity-100
+  group-hover:translate-x-0
+"
             >
               {name}
             </span>
@@ -173,12 +175,11 @@ export default function Sidebar() {
 <NavLink
   to={`/profile/${currentUser.id}?tab=upload`}
   state={{ defaultTab: "upload" }}
-  title="Upload Photo"
   className="
     group
     relative
-    w-14
-    h-14
+    w-13
+    h-13
     rounded-2xl
     bg-primary
     text-white

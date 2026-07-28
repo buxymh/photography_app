@@ -150,7 +150,7 @@ function PhotoCard({ photo, onClick }) {
 
   useEffect(() => {
     if (!currentUser) return;
-    checkUserLiked(currentUser.id, photo.id)
+    checkUserLiked(photo.id)
       .then((response) => setLiked(response.data.liked))
       .catch((error) => console.log(error));
   }, [photo.id, currentUser]);
@@ -246,7 +246,7 @@ function PhotoCard({ photo, onClick }) {
             </p>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-3">
 
             <motion.button
               whileHover={{ scale: 1.08 }}
@@ -259,27 +259,40 @@ function PhotoCard({ photo, onClick }) {
                 text-ink
               "
             >
-              <motion.div
-                animate={
-                  liked
-                    ? { scale: [1, 1.35, 1] }
-                    : { scale: 1 }
-                }
-                transition={{ duration: 0.25 }}
-              >
+<motion.div
+  animate={
+    liked
+      ? {
+          scale: [1, 1.18, 1],
+          rotate: [0, -8, 8, 0],
+        }
+      : {
+          scale: 1,
+          rotate: 0,
+        }
+  }
+  transition={{
+    duration: 0.35,
+    ease: "easeOut",
+  }}
+>
                 <Heart
                   size={18}
                   className={
                     liked
-                      ? "fill-red-500 text-red-500"
+                      ? "fill-primary-hover text-primary-hover"
                       : "text-primary"
                   }
                 />
               </motion.div>
 
-              <span className="text-sm font-medium">
-                {likeCount}
-              </span>
+<span
+  className={`text-sm font-medium transition-colors ${
+    liked ? "text-primary" : "text-ink"
+  }`}
+>
+  {likeCount}
+</span>
             </motion.button>
 
             <motion.button

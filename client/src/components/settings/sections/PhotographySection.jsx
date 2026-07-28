@@ -21,9 +21,9 @@ export default function PhotographySection({
     user.default_visibility
   );
 
-  const [autoExtractExif, setAutoExtractExif] = useState(
-    user.auto_extract_exif
-  );
+  //const [autoExtractExif, setAutoExtractExif] = useState(
+  //  user.auto_extract_exif
+  //);
 
   const [saving, setSaving] = useState(false);
 
@@ -38,7 +38,7 @@ async function handleSave() {
     const response = await updateUser(user.id, {
       default_category_id: defaultCategoryId,
       default_visibility: visibility,
-      auto_extract_exif: autoExtractExif,
+      //auto_extract_exif: autoExtractExif,
     });
 
     setUser(response.data);
@@ -117,26 +117,31 @@ async function handleSave() {
 
         {/* EXIF */}
 
-        <div className="flex items-center justify-between">
+{/* EXIF */}
 
-          <div>
+<div className="flex items-center justify-between opacity-60">
 
-            <h3 className="font-medium text-ink">
-              Automatically extract EXIF
-            </h3>
+  <div>
 
-            <p className="text-sm text-muted mt-1">
-              Read camera information automatically when uploading photos.
-            </p>
+    <h3 className="font-medium text-ink">
+      Automatically Extract EXIF
+    </h3>
 
-          </div>
+    <p className="text-sm text-muted mt-1">
+      Camera information will be extracted automatically during upload.
+      <span className="ml-2 italic">
+        (Coming soon)
+      </span>
+    </p>
 
-          <ToggleSwitch
-            checked={autoExtractExif}
-            onChange={setAutoExtractExif}
-          />
+  </div>
 
-        </div>
+  <ToggleSwitch
+    checked={true}
+    disabled
+  />
+
+</div>
 
         <div className="flex justify-end">
 
