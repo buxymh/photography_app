@@ -68,7 +68,7 @@ async function handleRemove(userId) {
         className="
           w-full
           max-w-lg
-          rounded-3xl
+          rounded-xl
           bg-card
           border
           border-line
@@ -139,7 +139,7 @@ disabled={removingUserId !== null}
                   justify-between
                   border
                   border-line
-                  rounded-2xl
+                  rounded-xl
                   px-4
                   py-3
                 "

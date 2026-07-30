@@ -82,7 +82,7 @@ export const getNotificationsByUserId = async (req, res) => {
 
 export const markAsRead = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.validatedParams;
 
     const notification = await prisma.notifications.findUnique({
       where: {
@@ -149,7 +149,7 @@ export const markAllAsRead = async (req, res) => {
 
 export const deleteNotification = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.validatedParams;
 
     const notification = await prisma.notifications.findUnique({
       where: {

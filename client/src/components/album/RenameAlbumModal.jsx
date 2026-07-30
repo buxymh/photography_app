@@ -50,7 +50,7 @@ async function handleSave() {
         className="
           w-full
           max-w-md
-          rounded-3xl
+          rounded-xl
           bg-card
           border
           border-line

@@ -32,7 +32,7 @@ if (!open) return null;
         top-14
         right-0
         w-60
-        rounded-2xl
+        rounded-xl
         border
         border-line
         bg-card

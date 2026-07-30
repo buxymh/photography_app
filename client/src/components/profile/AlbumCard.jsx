@@ -15,7 +15,7 @@ function AlbumCard({ album, onClick }) {
       className="
         cursor-pointer
         overflow-hidden
-        rounded-3xl
+        rounded-xl
         border
         border-line
         bg-card
@@ -92,6 +92,7 @@ function AlbumCard({ album, onClick }) {
             font-semibold
             text-ink
             truncate
+            font-display
           "
         >
           {album.title}

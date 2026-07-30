@@ -34,7 +34,7 @@ export default function AuthButton({
         relative
         w-full
         overflow-hidden
-        rounded-2xl
+        rounded-xl
         bg-primary
         py-4
         font-semibold

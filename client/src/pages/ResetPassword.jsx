@@ -14,18 +14,43 @@ export default function ResetPassword() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+const [errors, setErrors] = useState({
+  code: "",
+  password: "",
+  confirmPassword: "",
+});
+
+function validateForm() {
+  const newErrors = {};
+
+  if (!/^\d{6}$/.test(code.trim())) {
+    newErrors.code = "Verification code must contain exactly 6 digits.";
+  }
+
+  if (password.length < 8) {
+    newErrors.password =
+      "Password must be at least 8 characters long.";
+  }
+
+  if (password !== confirmPassword) {
+    newErrors.confirmPassword =
+      "Passwords do not match.";
+  }
+
+  setErrors(newErrors);
+
+  return Object.keys(newErrors).length === 0;
+}
 
   async function handleSubmit(e) {
     e.preventDefault();
+setLoading(true);
+setError("");
 
-    setLoading(true);
-    setError("");
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      setLoading(false);
-      return;
-    }
+if (!validateForm()) {
+  setLoading(false);
+  return;
+}
 
     try {
       await resetPassword(email, code, password);
@@ -79,13 +104,13 @@ return (
         bg-card
         border
         border-line
-        rounded-3xl
+        rounded-xl
         shadow-xl
         p-8
       "
     >
 
-      {/* Pixora Logo */}
+      {/* EIDOLENS Logo */}
 
       <div className="flex justify-center mb-6">
 
@@ -124,7 +149,17 @@ return (
         <input
           type="text"
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+onChange={(e) => {
+  const value = e.target.value.replace(/\D/g, "");
+  setCode(value);
+
+  if (errors.code) {
+    setErrors((prev) => ({
+      ...prev,
+      code: "",
+    }));
+  }
+}}
           placeholder="123456"
           maxLength={6}
           className="
@@ -145,6 +180,11 @@ return (
         />
 
       </div>
+{errors.code && (
+  <p className="mt-1 text-xs text-danger">
+    {errors.code}
+  </p>
+)}
 
       {/* New Password */}
 
@@ -157,7 +197,23 @@ return (
         <input
           type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+onChange={(e) => {
+  setPassword(e.target.value);
+
+  if (errors.password) {
+    setErrors((prev) => ({
+      ...prev,
+      password: "",
+    }));
+  }
+
+  if (errors.confirmPassword && confirmPassword === e.target.value) {
+    setErrors((prev) => ({
+      ...prev,
+      confirmPassword: "",
+    }));
+  }
+}}
           placeholder="Enter your new password"
           className="
             w-full
@@ -173,7 +229,11 @@ return (
         />
 
       </div>
-
+{errors.password && (
+  <p className="mt-1 text-xs text-danger">
+    {errors.password}
+  </p>
+)}
       {/* Confirm Password */}
 
       <div className="mt-5">
@@ -185,9 +245,16 @@ return (
         <input
           type="password"
           value={confirmPassword}
-          onChange={(e) =>
-            setConfirmPassword(e.target.value)
-          }
+onChange={(e) => {
+  setConfirmPassword(e.target.value);
+
+  if (errors.confirmPassword) {
+    setErrors((prev) => ({
+      ...prev,
+      confirmPassword: "",
+    }));
+  }
+}}
           placeholder="Confirm your password"
           className="
             w-full
@@ -203,7 +270,11 @@ return (
         />
 
       </div>
-
+{errors.confirmPassword && (
+  <p className="mt-1 text-xs text-danger">
+    {errors.confirmPassword}
+  </p>
+)}
       {error && (
         <div
           className="

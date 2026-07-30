@@ -289,7 +289,7 @@ if (!profile) {
       <div
         className="
           mt-3
-          rounded-2xl
+          rounded-xl
           border
           border-line
           bg-card
@@ -320,9 +320,9 @@ if (!profile) {
           </div>
 
           <div className="space-y-8">
-            <div className="h-14 w-44 rounded-2xl bg-surface" />
-            <div className="h-14 w-44 rounded-2xl bg-surface" />
-            <div className="h-14 w-44 rounded-2xl bg-surface" />
+            <div className="h-14 w-44 rounded-xl bg-surface" />
+            <div className="h-14 w-44 rounded-xl bg-surface" />
+            <div className="h-14 w-44 rounded-xl bg-surface" />
           </div>
 
         </div>
@@ -344,7 +344,7 @@ if (!profile) {
             key={i}
             className="
               h-125
-              rounded-3xl
+              rounded-xl
               border
               border-line
               bg-card
@@ -382,7 +382,7 @@ if (
       <div
         className="
           mt-6
-          rounded-3xl
+          rounded-xl
           border
           border-line
           bg-card

@@ -20,7 +20,7 @@ export default function PhotoDetailsSkeleton({ onClose }) {
           w-[95vw]
           h-[95vh]
           bg-card
-          rounded-3xl
+          rounded-xl
           overflow-hidden
           shadow-2xl
           border
@@ -76,7 +76,7 @@ export default function PhotoDetailsSkeleton({ onClose }) {
               className="
                 w-full
                 h-full
-                rounded-2xl
+                rounded-xl
                 bg-line
               "
             />

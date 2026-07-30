@@ -5,6 +5,7 @@ export default function SettingInput({
   readOnly,
   placeholder = "",
   type = "text",
+  error,
 }) {
   return (
     <div className="space-y-2">
@@ -18,22 +19,36 @@ export default function SettingInput({
         onChange={onChange}
         readOnly={readOnly}
         placeholder={placeholder}
-        className="
+        className={`
           w-full
-          rounded-2xl
+          rounded-xl
           border
-          border-line
-          bg-background
           px-4
           py-3
           outline-none
-          transition
-          focus:border-primary
+          transition-all
+          duration-300
           bg-surface
-          text-muted
-          cursor-default
-        "
+          text-ink
+          placeholder:text-muted/50
+          ${
+            readOnly
+              ? "cursor-default"
+              : "hover:border-primary/60 focus:border-primary"
+          }
+          ${
+            error
+              ? "border-danger focus:border-danger"
+              : "border-line"
+          }
+        `}
       />
+
+      {error && (
+        <p className="text-xs text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,49 +1,75 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "DMSans";
+  src: url("/fonts/DMSans.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: normal;
+}
+
+/* ========= LIGHT THEME (ANCHOR) ========= */
 @theme {
-  /* ========= LIGHT THEME ========= */
-
-  --color-background: #F8F9F7;
+  --color-background: #F9F6F0;
   --color-card: #FFFFFF;
-  --color-surface: #F3F4F6;
+  --color-surface: #EFE6D8;
 
-  --color-ink: #1F2937;
-  --color-muted: #6B7280;
+  --color-ink: #0B1C18;
+  --color-muted: #5E6D68;
 
-  --color-primary: #3F6D4D;
-  --color-primary-hover: #557C5F;
-  --color-primary-light: #E8F0E7;
+  --color-primary: #004437;
+  --color-primary-hover: #003329;
+  --color-primary-light: #E3ECE9;
 
-  --color-line: #E5E7EB;
+  --color-accent: #D5B38E;
+  --color-accent-hover: #C29E77;
+  --color-accent-light: #FAF4EC;
 
+  --color-line: #E2D5C3;
   --color-danger: #DC2626;
+
 }
 .dark {
+  --color-background: #02040F;
+  --color-card: #0B0E1B; /* Lighter navy card to create depth */
+  --color-surface: #151A2C; /* Cool navy surface */
 
-  /* ========= DARK THEME ========= */
+  --color-ink: #F7F3EC;
+  --color-muted: #838C9E; /* Cool slate muted text */
 
-  --color-background: #111827;
+  --color-primary: #005948;
+  --color-primary-hover: #107561;
+  --color-primary-light: #1A2E28;
 
-  --color-card: #1F2937;
+  --color-accent: #D5B38E;
+  --color-accent-hover: #E8CFB1;
+  --color-accent-light: #1C1914; 
 
-  --color-surface: #374151;
-
-  --color-ink: #F9FAFB;
-
-  --color-muted: #9CA3AF;
-
-  --color-primary: #4F8A61;
-
-  --color-primary-hover: #5F9C72;
-
-  --color-primary-light: #2A4533;
-
-  --color-line: #374151;
-
-  --color-danger: #EF4444;
+  --color-line: #1F263B; /* Cool slate border line */
 }
 
 body {
+  font-family: var(--font-sans);
   background: var(--color-background);
   color: var(--color-ink);
   min-height: 100vh;

@@ -26,7 +26,7 @@ export default function FloatingCards() {
           top-24
           right-20
           w-72
-          rounded-3xl
+          rounded-xl
           border
           border-white/10
           bg-white/8
@@ -89,7 +89,7 @@ export default function FloatingCards() {
           bottom-24
           right-52
           w-56
-          rounded-3xl
+          rounded-xl
           border
           border-white/10
           bg-white/8
@@ -104,7 +104,7 @@ export default function FloatingCards() {
             className="
               w-12
               h-12
-              rounded-2xl
+              rounded-xl
               bg-primary/30
               flex
               items-center

@@ -45,7 +45,7 @@ function PhotoCard({ photo, onClick }) {
   return (
     <div className="
 bg-white
-rounded-3xl
+rounded-2xl
 overflow-hidden
 shadow-sm
 border border-line
@@ -53,7 +53,7 @@ flex flex-col
 h-full
 "
       onClick={() => onClick(photo.id)}
-      className="cursor-pointer rounded-3xl bg-white p-3 hover:shadow-lg transition-shadow"
+      className="cursor-pointer rounded-2xl bg-white p-3 hover:shadow-lg transition-shadow"
     >
       <img
         src={photo.img_url}
@@ -195,7 +195,7 @@ function PhotoCard({ photo, onClick }) {
       className="
         cursor-pointer
         bg-card
-        rounded-3xl
+        rounded-2xl
         border
         border-line
         p-3
@@ -332,6 +332,7 @@ function PhotoCard({ photo, onClick }) {
                 text-muted
                 leading-6
                 line-clamp-3
+                italic
               "
             >
               {photo.description}

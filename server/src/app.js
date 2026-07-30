@@ -10,9 +10,11 @@ import notificationsRouter from './routes/notifications.routes.js';
 import reportsRouter from './routes/reports.routes.js';
 import albumInvitationRoutes from "./routes/albumInvitations.routes.js";
 import authRouter from "./routes/auth.routes.js";
+import { apiLimiter } from "./middleware/rateLimit.middleware.js";
 
 const app = express();
 
+app.use(apiLimiter);
 app.use(cors());
 app.use(express.json());
 app.get('/', (req, res) => {res.json({ message: 'rana khdamin'});} );

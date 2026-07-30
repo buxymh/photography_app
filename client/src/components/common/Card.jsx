@@ -3,7 +3,7 @@ function Card({ children, className = "" }) {
     <div
       className={`
         bg-white
-        rounded-3xl
+        rounded-xl
         border
         border-line
         shadow-[0_8px_30px_rgba(40,45,30,.05)]

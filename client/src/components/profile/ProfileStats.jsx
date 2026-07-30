@@ -12,7 +12,7 @@ function Stat({ icon: Icon, value, label }) {
         className="
           w-12
           h-12
-          rounded-2xl
+          rounded-xl
           bg-primary-light
           flex
           items-center
@@ -52,14 +52,14 @@ export default function ProfileStats({
   bg-card
   border
   border-line
-  rounded-3xl
+  rounded-xl
   px-6
   py-6
   w-[240px]
   shadow-sm
 "
     >
-      <div className="space-y-4">
+      <div className="font-display space-y-4">
 
         <Stat
           icon={Camera}

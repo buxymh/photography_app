@@ -106,7 +106,7 @@ export default function AuthCard({
               text-primary
             "
           >
-            PIXORA
+            EIDOLENS
           </p>
 
           <h1

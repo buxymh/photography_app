@@ -12,7 +12,7 @@ function AlbumPhotoCard({
         group
         relative
         overflow-hidden
-        rounded-2xl
+        rounded-xl
         border
         border-line
         bg-card

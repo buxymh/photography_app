@@ -19,17 +19,10 @@ export const register = async (req, res) => {
       country,
     } = req.body;
 
-    if (!username || !email || !password) {
-      return res.status(400).json({
-        error: "Missing required fields",
-      });
-    }
-
-    // Normalize input
-    const normalizedUsername = username.trim();
-    const normalizedEmail = email.trim().toLowerCase();
-    const normalizedCity = city?.trim() || null;
-    const normalizedCountry = country?.trim() || null;
+const normalizedUsername = username;
+const normalizedEmail = email;
+const normalizedCity = city || null;
+const normalizedCountry = country || null;
 
     const existingEmail = await prisma.users.findUnique({
       where: {
@@ -240,12 +233,6 @@ return res.status(201).json({
 export const verifyEmail = async (req, res) => {
   try {
     const { email, code } = req.body;
-
-    if (!email || !code) {
-      return res.status(400).json({
-        error: "Email and verification code are required.",
-      });
-    }
 
     const normalizedEmail = email.trim().toLowerCase();
 
@@ -484,14 +471,6 @@ export const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
 
-    if (!email) {
-      return res.status(400).json({
-        error: "Email is required.",
-      });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
     const user = await prisma.users.findUnique({
       where: {
         email: normalizedEmail,
@@ -554,12 +533,6 @@ export const resetPassword = async (req, res) => {
   try {
     const { email, code, password } = req.body;
 
-    if (!email || !code || !password) {
-      return res.status(400).json({
-        error: "Email, verification code and password are required.",
-      });
-    }
-
     const normalizedEmail = email.trim().toLowerCase();
 
     const user = await prisma.users.findUnique({
@@ -619,18 +592,8 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({
-        error: "Email and password are required",
-      });
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
     const user = await prisma.users.findUnique({
-      where: {
-        email: normalizedEmail,
-      },
+      where: { email },
     });
 
     if (!user) {

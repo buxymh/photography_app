@@ -6,6 +6,7 @@ export const createAlbum = async (req, res) => {
       title,
       cover_url,
       visibility,
+      members,
     } = req.body;
 const owner_id = req.user.id;
     const album = await prisma.$transaction(async (tx) => {
@@ -171,47 +172,57 @@ where: {
 };
 
 export const getAlbumById = async (req, res) => {
-    try{
-        const {id} = req.params;
-        const isMember = await prisma.album_members.findUnique({
-    where: {
-        album_id_user_id: {
-            album_id: id,
-            user_id: req.user.id,
+  try {
+    const { id } = req.params;
+
+    const album = await prisma.albums.findUnique({
+      where: { id },
+      include: {
+        album_members: {
+          include: {
+            users: true,
+          },
         },
-    },
-});
-
-if (album.visibility === "private" && !isMember) {
-    return res.status(403).json({
-        error: "You are not allowed to view this album",
+        album_photos: {
+          include: {
+            photos: true,
+          },
+        },
+      },
     });
-}
-        const album = await prisma.albums.findUnique({ 
-            where: {id},
-            include: {
-    album_members: {
-        include: {
-            users: true
-        }
-    },
-    album_photos: {
-        include: {
-            photos: true
-        }
-    }
-},
-        });
 
-        if (!album) {
-            return res.status(404).json({ error: 'album not found' });
-        }
-
-        res.json(album);
-    } catch(error) {
-        console.log(error);
-        res.status(500).json({error: 'error fetching album'});
+    if (!album) {
+      return res.status(404).json({
+        error: "Album not found",
+      });
     }
+
+    const viewerId = req.user?.id;
+
+    const isMember = viewerId
+      ? album.album_members.some(
+          (member) => member.user_id === viewerId
+        )
+      : false;
+
+    if (
+      album.visibility === "private" &&
+      !isMember
+    ) {
+      return res.status(403).json({
+        error: "You are not allowed to view this album",
+      });
+    }
+
+    res.json(album);
+
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      error: "error fetching album",
+    });
+  }
 };
 
 /*

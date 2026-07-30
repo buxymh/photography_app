@@ -196,7 +196,7 @@ useEffect(() => {
         w-[95vw]
         h-[95vh]
         bg-card
-        rounded-3xl
+        rounded-xl
         overflow-hidden
         shadow-2xl
         border
@@ -307,7 +307,7 @@ useEffect(() => {
               max-w-full
               max-h-full
               object-contain
-              rounded-2xl
+              rounded-xl
               select-none
             "
           />
@@ -434,7 +434,7 @@ useEffect(() => {
         items-center
         px-2.5
         py-1
-        rounded-2xl
+        rounded-xl
         bg-primary-light
         text-primary
         text-sm
@@ -474,7 +474,7 @@ useEffect(() => {
 
   ) : (
 
-    <p className="text-ink leading-8 text-[15px]">
+    <p className="text-ink leading-8 text-[15px] italic">
       {photo.description ||
         "No description provided."}
     </p>

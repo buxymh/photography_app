@@ -33,7 +33,7 @@ export default function SettingsSidebar({
         bg-card
         border
         border-line
-        rounded-2xl
+        rounded-xl
         p-3
         shadow-sm
       "
@@ -51,7 +51,7 @@ export default function SettingsSidebar({
               text-left
               px-4
               py-3
-              rounded-2xl
+              rounded-xl
               text-sm
               transition-all
               ${

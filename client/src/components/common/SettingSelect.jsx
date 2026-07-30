@@ -15,7 +15,7 @@ export default function SettingSelect({
         onChange={onChange}
         className="
           w-full
-          rounded-2xl
+          rounded-xl
           border
           border-line
           bg-background

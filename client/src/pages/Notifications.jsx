@@ -211,7 +211,7 @@ async function handleDeclineInvitation(invitationId) {
 
           <div>
 
-            <h2 className="text-2xl font-semibold text-ink">
+            <h2 className="font-display text-2xl font-semibold text-ink">
               Notifications
             </h2>
 
@@ -256,7 +256,7 @@ async function handleDeclineInvitation(invitationId) {
       bg-card
       border
       border-line
-      rounded-3xl
+      rounded-xl
       py-18
       flex
       flex-col
@@ -299,7 +299,7 @@ async function handleDeclineInvitation(invitationId) {
           items-center
           gap-5
           p-5
-          rounded-3xl
+          rounded-xl
           border
           border-line
           bg-card
@@ -322,7 +322,7 @@ async function handleDeclineInvitation(invitationId) {
 
         
 
-        <div className="w-20 h-20 rounded-2xl bg-muted/30 shrink-0" />
+        <div className="w-20 h-20 rounded-xl bg-muted/30 shrink-0" />
 
       </div>
 
@@ -338,7 +338,7 @@ async function handleDeclineInvitation(invitationId) {
               bg-card
               border
               border-line
-              rounded-3xl
+              rounded-xl
               py-24
               text-center
             "
@@ -403,7 +403,7 @@ async function handleDeclineInvitation(invitationId) {
                         items-center
                         gap-5
                         p-5
-                        rounded-3xl
+                        rounded-xl
                         border
                         transition-all
                         duration-300
@@ -519,7 +519,7 @@ async function handleDeclineInvitation(invitationId) {
                           className="
                             w-20
                             h-20
-                            rounded-2xl
+                            rounded-xl
                             object-cover
                             border
                             border-line

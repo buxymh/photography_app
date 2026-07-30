@@ -227,7 +227,40 @@ const cities = selectedCountry
     }))
   : [];
 
+const [errors, setErrors] = useState({
+  username: "",
+  displayName: "",
+});
+  
+function validateForm() {
+  const newErrors = {};
+
+  if (!form.username.trim()) {
+    newErrors.username = "Username is required.";
+  } else if (form.username.length < 3) {
+    newErrors.username =
+      "Username must be at least 3 characters.";
+  } else if (!/^[a-zA-Z0-9._]+$/.test(form.username)) {
+    newErrors.username =
+      "Only letters, numbers, dots and underscores are allowed.";
+  }
+
+  if (!form.displayName.trim()) {
+    newErrors.displayName =
+      "Display name is required.";
+  } else if (form.displayName.length < 2) {
+    newErrors.displayName =
+      "Display name is too short.";
+  }
+
+  setErrors(newErrors);
+
+  return Object.keys(newErrors).length === 0;
+}
+
 async function handleSave() {
+
+  if (!validateForm()) return;
   const loadingToast = toast.loading("Updating profile...");
 
   setSaving(true);
@@ -400,27 +433,43 @@ const selectStyles = {
 
         <div className="grid grid-cols-2 gap-6">
 
-          <SettingInput
-            label="Username"
-            value={form.username}
-            onChange={(e) =>
-              setForm((prev) => ({
-                ...prev,
-                username: e.target.value,
-              }))
-            }
-          />
+<SettingInput
+  label="Username"
+  value={form.username}
+  error={errors.username}
+  onChange={(e) => {
+    setForm((prev) => ({
+      ...prev,
+      username: e.target.value,
+    }));
 
-          <SettingInput
-            label="Display name"
-            value={form.displayName}
-            onChange={(e) =>
-              setForm((prev) => ({
-                ...prev,
-                displayName: e.target.value,
-              }))
-            }
-          />
+    if (errors.username) {
+      setErrors((prev) => ({
+        ...prev,
+        username: "",
+      }));
+    }
+  }}
+/>
+
+<SettingInput
+  label="Display name"
+  value={form.displayName}
+  error={errors.displayName}
+  onChange={(e) => {
+    setForm((prev) => ({
+      ...prev,
+      displayName: e.target.value,
+    }));
+
+    if (errors.displayName) {
+      setErrors((prev) => ({
+        ...prev,
+        displayName: "",
+      }));
+    }
+  }}
+/>
 
         </div>
 

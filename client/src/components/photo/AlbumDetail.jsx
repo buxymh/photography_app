@@ -117,7 +117,7 @@ if (error) {
         className="
           w-[95vw]
           max-w-5xl
-          rounded-3xl
+          rounded-xl
           bg-card
           border
           border-line
@@ -249,7 +249,7 @@ toast.success("Album deleted.")
           max-w-7xl
           h-[92vh]
           bg-card
-          rounded-3xl
+          rounded-xl
           border
           border-line
           overflow-hidden
@@ -313,7 +313,7 @@ toast.success("Album deleted.")
         onClick={() => handleAddPhoto(photo.id)}
         className="
           aspect-square
-          rounded-2xl
+          rounded-xl
           object-cover
           cursor-pointer
           hover:opacity-80
@@ -367,7 +367,7 @@ toast.success("Album deleted.")
                     key={entry.photo_id}
                     className="
                       relative
-                      rounded-2xl
+                      rounded-xl
                       overflow-hidden
                       border
                       border-line

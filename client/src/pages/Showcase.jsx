@@ -340,18 +340,18 @@ export default function Showcase() {
             className="flex items-center gap-2.5 cursor-pointer group"
             onClick={() => navigate("/")}
           >
-            <div className="p-2.5 rounded-2xl bg-primary text-white shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
+            <div className="p-2.5 rounded-xl bg-primary text-white shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
               <Camera className="w-5 h-5" />
             </div>
-            <span className="text-2xl font-black tracking-tight text-ink">
-              PIXORA<span className="text-primary">.</span>
+            <span className="font-display text-2xl font-black tracking-tight text-ink">
+              EIDOLENS<span className="text-primary">.</span>
             </span>
           </motion.div>
 
           <div className="flex items-center gap-4">
             <MagneticButton
               onClick={() => navigate("/login")}
-              className="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary-hover transition-colors cursor-pointer"
+              className="font-display px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary-hover transition-colors cursor-pointer"
             >
               Log In
             </MagneticButton>
@@ -373,22 +373,22 @@ export default function Showcase() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE_CINEMATIC }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-light text-primary text-xs font-semibold tracking-wide uppercase border border-primary/20 shadow-sm"
+              className="font-display inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-light text-primary text-xs font-semibold tracking-wide uppercase border border-primary/20 shadow-sm"
             >
               <Sparkles className="w-3.5 h-3.5" /> Capture once. Remember forever.
             </motion.div>
 
             <AnimatedHeading
               text="Your gallery stores pictures.
-                    Pixora preserves memories."
-              className="text-4xl sm:text-6xl font-extrabold text-ink leading-[1.1] tracking-tight"
+                    EIDOLENS preserves memories."
+              className="text-4xl sm:text-6xl font-extrabold font-display text-ink leading-[1.1] tracking-tight"
             />
 
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3, ease: EASE_CINEMATIC }}
-              className="text-lg text-muted max-w-xl leading-relaxed italic"
+              className="font-display text-lg text-muted max-w-xl leading-relaxed italic"
             >
                 A community for people who love capturing and appreciating everyday's beauty through photography.
             </motion.p>
@@ -401,7 +401,7 @@ export default function Showcase() {
             >
               <MagneticButton
                 onClick={() => navigate("/register")}
-                className="px-8 py-4 rounded-2xl bg-primary text-white font-bold flex items-center justify-center gap-3 shadow-xl shadow-primary/25 hover:bg-primary-hover transition-all cursor-pointer"
+                className="font-display px-8 py-4 rounded-xl bg-primary text-white font-bold flex items-center justify-center gap-3 shadow-xl shadow-primary/25 hover:bg-primary-hover transition-all cursor-pointer"
               >
                 Organize Your Memories
                 <ArrowRight className="w-5 h-5" />
@@ -419,16 +419,16 @@ export default function Showcase() {
                 initial={{ opacity: 0, scale: 0.8, rotate: -14 }}
                 animate={{ opacity: 1, scale: 0.9, rotate: -10 }}
                 transition={{ duration: 1, ease: EASE_CINEMATIC }}
-                className="absolute -top-4 -left-6 w-64 p-3.5 bg-card/70 backdrop-blur-md rounded-3xl shadow-xl border border-line/60 pointer-events-none filter blur-[1.5px] opacity-75"
+                className="absolute -top-4 -left-6 w-64 p-3.5 bg-card/70 backdrop-blur-md rounded-xl shadow-xl border border-line/60 pointer-events-none filter blur-[1.5px] opacity-75"
               >
-                <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-surface">
+                <div className="aspect-[4/5] rounded-xl overflow-hidden bg-surface">
                   <img
                     src="https://images.unsplash.com/photo-1518173946687-a4c8a383392e?auto=format&fit=crop&w=600&q=80"
                     alt="Depth photo 1"
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <p className="mt-2 text-center text-xs text-muted italic">"Foggy Horizons"</p>
+                <p className="font-sans mt-2 text-center text-xs text-muted italic">"Foggy Horizons"</p>
               </motion.div>
 
               {/* Foreground Layer */}
@@ -445,7 +445,7 @@ export default function Showcase() {
                   className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 pointer-events-none z-30"
                 />
 
-                <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-surface relative">
+                <div className="aspect-[4/5] rounded-xl overflow-hidden bg-surface relative">
                   <img
                     src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=800&q=80"
                     alt="Santorini Hero"
@@ -457,14 +457,14 @@ export default function Showcase() {
                     </span>
                   </div>
                 </div>
-                <div className="mt-3 text-center text-ink text-sm font-semibold italic">
+                <div className="font-sans mt-3 text-center text-ink text-sm font-semibold italic">
                   "Light meets the Aegean Sea"
                 </div>
               </motion.div>
 
               {/* Center Main Card */}
               <TiltCard className="w-72 p-4 bg-card/90 backdrop-blur-xl rounded-[2.2rem] shadow-2xl border border-line z-30">
-                <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-surface relative">
+                <div className="aspect-[4/5] rounded-xl overflow-hidden bg-surface relative">
                   <img
                     src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80"
                     alt="Alpine Lake"
@@ -474,7 +474,7 @@ export default function Showcase() {
                     Raw Frame
                   </div>
                 </div>
-                <div className="mt-3 text-center text-ink text-sm font-semibold italic">
+                <div className="font-sans mt-3 text-center text-ink text-sm font-semibold italic">
                   "Silence on Lake Braies"
                 </div>
               </TiltCard>
@@ -489,14 +489,14 @@ export default function Showcase() {
       {/* ========================================================================= */}
       <section ref={memoryBoardRef} className="py-32 relative z-10 border-t border-line/60 bg-surface/30">
         <div className="max-w-7xl mx-auto px-6 text-center mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold">
+          <div className="font-display inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold">
             <Layers className="w-3.5 h-3.5" /> Signature Assembly
           </div>
           <AnimatedHeading
             text="Organize every photo with purpose."
-            className="text-3xl sm:text-5xl font-extrabold text-ink justify-center text-center"
+            className="font-display text-3xl sm:text-5xl font-extrabold text-ink justify-center text-center"
           />
-          <p className="text-muted text-lg max-w-xl mx-auto italic">
+          <p className="font-display text-muted text-lg max-w-xl mx-auto italic">
             Upload the things you find  beautiful • intresting • remarkable
           </p>
         </div>
@@ -504,9 +504,9 @@ export default function Showcase() {
         <div className="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-6 relative min-h-[500px]">
           <motion.div
             style={{ x: card1X, y: card1Y, rotate: card1Rotate }}
-            className="p-4 bg-card rounded-3xl border border-line shadow-xl flex items-center gap-4 cursor-pointer group"
+            className="p-4 bg-card rounded-xl border border-line shadow-xl flex items-center gap-4 cursor-pointer group"
           >
-            <div className="w-28 h-28 rounded-2xl overflow-hidden flex-shrink-0 bg-surface">
+            <div className="w-28 h-28 rounded-xl overflow-hidden flex-shrink-0 bg-surface">
               <img
                 src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80"
                 alt="Memory 1"
@@ -517,8 +517,8 @@ export default function Showcase() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary-light px-2.5 py-0.5 rounded-full">
                 Summer 2025
               </span>
-              <h4 className="text-base font-bold text-ink mt-2">Coastal Serenity</h4>
-              <p className="text-xs text-muted italic mt-1 leading-relaxed">
+              <h4 className="font-display text-base font-bold text-ink mt-2">Coastal Serenity</h4>
+              <p className="font-sans text-xs text-muted italic mt-1 leading-relaxed">
                 "Quiet morning before the tide rolled in."
               </p>
             </div>
@@ -526,9 +526,9 @@ export default function Showcase() {
 
           <motion.div
             style={{ x: card2X, y: card2Y, rotate: card2Rotate }}
-            className="p-4 bg-card rounded-3xl border border-line shadow-xl flex items-center gap-4 cursor-pointer group"
+            className="p-4 bg-card rounded-xl border border-line shadow-xl flex items-center gap-4 cursor-pointer group"
           >
-            <div className="w-28 h-28 rounded-2xl overflow-hidden flex-shrink-0 bg-surface">
+            <div className="w-28 h-28 rounded-xl overflow-hidden flex-shrink-0 bg-surface">
               <img
                 src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80"
                 alt="Memory 2"
@@ -539,8 +539,8 @@ export default function Showcase() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary-light px-2.5 py-0.5 rounded-full">
                 Autumn Trail
               </span>
-              <h4 className="text-base font-bold text-ink mt-2">Gold in the Pines</h4>
-              <p className="text-xs text-muted italic mt-1 leading-relaxed">
+              <h4 className="font-display text-base font-bold text-ink mt-2">Gold in the Pines</h4>
+              <p className="font-sans text-xs text-muted italic mt-1 leading-relaxed">
                 "Sunlight filtering through crisp morning mist."
               </p>
             </div>
@@ -548,9 +548,9 @@ export default function Showcase() {
 
           <motion.div
             style={{ x: card3X, y: card3Y, rotate: card3Rotate }}
-            className="p-4 bg-card rounded-3xl border border-line shadow-xl flex items-center gap-4 cursor-pointer group"
+            className="p-4 bg-card rounded-xl border border-line shadow-xl flex items-center gap-4 cursor-pointer group"
           >
-            <div className="w-28 h-28 rounded-2xl overflow-hidden flex-shrink-0 bg-surface">
+            <div className="w-28 h-28 rounded-xl overflow-hidden flex-shrink-0 bg-surface">
               <img
                 src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400&q=80"
                 alt="Memory 3"
@@ -561,8 +561,8 @@ export default function Showcase() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary-light px-2.5 py-0.5 rounded-full">
                 City Echoes
               </span>
-              <h4 className="text-base font-bold text-ink mt-2">Dusk in Tokyo</h4>
-              <p className="text-xs text-muted italic mt-1 leading-relaxed">
+              <h4 className="font-display text-base font-bold text-ink mt-2">Dusk in Tokyo</h4>
+              <p className="font-sans text-xs text-muted italic mt-1 leading-relaxed">
                 "Neon reflections fading into quiet side streets."
               </p>
             </div>
@@ -570,9 +570,9 @@ export default function Showcase() {
 
           <motion.div
             style={{ x: card4X, y: card4Y, rotate: card4Rotate }}
-            className="p-4 bg-card rounded-3xl border border-line shadow-xl flex items-center gap-4 cursor-pointer group"
+            className="p-4 bg-card rounded-xl border border-line shadow-xl flex items-center gap-4 cursor-pointer group"
           >
-            <div className="w-28 h-28 rounded-2xl overflow-hidden flex-shrink-0 bg-surface">
+            <div className="w-28 h-28 rounded-xl overflow-hidden flex-shrink-0 bg-surface">
               <img
                 src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=80"
                 alt="Memory 4"
@@ -583,8 +583,8 @@ export default function Showcase() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-primary bg-primary-light px-2.5 py-0.5 rounded-full">
                 Expedition
               </span>
-              <h4 className="text-base font-bold text-ink mt-2">Kyoto Bamboo Solitude</h4>
-              <p className="text-xs text-muted italic mt-1 leading-relaxed">
+              <h4 className="font-display text-base font-bold text-ink mt-2">Kyoto Bamboo Solitude</h4>
+              <p className="font-sans text-xs text-muted italic mt-1 leading-relaxed">
                 "Hearing only the wind move through the leaves."
               </p>
             </div>
@@ -600,16 +600,16 @@ export default function Showcase() {
           
           {/* Left Column: Heading and Description Text */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold">
+            <div className="font-display inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold">
               <BookOpen className="w-3.5 h-3.5" /> Refined Profile View
             </div>
 
             <AnimatedHeading
               text="Your profile is your online photo notebook."
-              className="text-4xl sm:text-6xl font-extrabold text-ink leading-tight"
+              className="font-display text-4xl sm:text-6xl font-extrabold text-ink leading-tight"
             />
 
-            <p className="text-muted text-base sm:text-lg leading-relaxed italic">
+            <p className="font-display text-muted text-base sm:text-lg leading-relaxed italic">
               Your profile brings together your photographs, locations, collections, and personal journey in one place—making it easy to revisit moments that matter.
             </p>
           </div>
@@ -621,7 +621,7 @@ export default function Showcase() {
               <div className="flex gap-3 sm:gap-4">
                 
                 {/* Left Sidebar Mockup */}
-                <div className="hidden sm:flex flex-col items-center justify-between py-4 px-2 bg-white dark:bg-surface rounded-2xl border border-line/50 w-11 flex-shrink-0 text-muted shadow-sm">
+                <div className="hidden sm:flex flex-col items-center justify-between py-4 px-2 bg-white dark:bg-surface rounded-xl border border-line/50 w-11 flex-shrink-0 text-muted shadow-sm">
                   <div className="flex flex-col items-center gap-4">
                     <div className="text-primary pb-1 border-b border-line/30">
                       <Camera className="w-4 h-4" />
@@ -657,7 +657,7 @@ export default function Showcase() {
                   </h2>
 
                   {/* Profile Info Main Card */}
-                  <div className="bg-white dark:bg-surface rounded-2xl p-4 sm:p-5 border border-line/60 shadow-sm flex flex-col md:flex-row items-start justify-between gap-5">
+                  <div className="bg-white dark:bg-surface rounded-xl p-4 sm:p-5 border border-line/60 shadow-sm flex flex-col md:flex-row items-start justify-between gap-5">
                     
                     {/* Left: Avatar with Pencil Button & Location */}
                     <div className="flex flex-col items-center gap-2 flex-shrink-0">
@@ -666,7 +666,7 @@ export default function Showcase() {
                           <img
                             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
                             alt="John Doe"
-                            className="w-full h-full object-cover"
+                            className="font-display w-full h-full object-cover"
                           />
                         </div>
                         <button className="absolute bottom-1 right-1 p-1.5 rounded-full bg-primary text-white shadow-md border border-white dark:border-surface">
@@ -682,7 +682,7 @@ export default function Showcase() {
                     {/* Middle: Name, handle, joined date, bio & Edit Button */}
                     <div className="flex-1 space-y-2.5">
                       <div>
-                        <h3 className="text-xl sm:text-xl font-black text-ink leading-tight">
+                        <h3 className="font-display text-xl sm:text-xl font-black text-ink leading-tight">
                           John Doe
                         </h3>
                         <p className="text-xs text-muted font-medium">@houssem</p>
@@ -699,7 +699,7 @@ export default function Showcase() {
                     </div>
 
                     {/* Right: Floating Stats Card */}
-                    <div className="w-full md:w-44 bg-slate-50/90 dark:bg-card/90 rounded-2xl p-3 border border-line/60 shadow-inner space-y-2.5 flex-shrink-0">
+                    <div className="w-full md:w-44 bg-slate-50/90 dark:bg-card/90 rounded-xl p-3 border border-line/60 shadow-inner space-y-2.5 flex-shrink-0">
                       
                       {/* Photos Stat Row */}
                       <div className="flex items-center gap-3">
@@ -754,28 +754,28 @@ export default function Showcase() {
 
                   {/* Photo Cards Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line/60 shadow-sm group">
+                    <div className="aspect-[3/4] rounded-xl overflow-hidden bg-surface border border-line/60 shadow-sm group">
                       <img
                         src="https://images.unsplash.com/photo-1518173946687-a4c8a383392e?auto=format&fit=crop&w=400&q=80"
                         alt="Clear Blue Sky"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
-                    <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line/60 shadow-sm group">
+                    <div className="aspect-[3/4] rounded-xl overflow-hidden bg-surface border border-line/60 shadow-sm group">
                       <img
                         src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80"
                         alt="Pink Sunset Clouds"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
-                    <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line/60 shadow-sm group">
+                    <div className="aspect-[3/4] rounded-xl overflow-hidden bg-surface border border-line/60 shadow-sm group">
                       <img
                         src="https://images.unsplash.com/photo-1477959858617-67f30ac4ce78?auto=format&fit=crop&w=400&q=80"
                         alt="City Street Sunset"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>
-                    <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-surface border border-line/60 shadow-sm group">
+                    <div className="aspect-[3/4] rounded-xl overflow-hidden bg-surface border border-line/60 shadow-sm group">
                       <img
                         src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=80"
                         alt="Nature Waterfall"
@@ -800,15 +800,15 @@ export default function Showcase() {
       <section className="py-32 bg-surface/40 border-y border-line relative z-10">
         <div className="max-w-7xl mx-auto px-6 mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold mb-3">
+            <div className="font-display inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold mb-3">
               <Compass className="w-3.5 h-3.5" /> Curated Discovery
             </div>
             <AnimatedHeading
               text="Explore Stories Behind the Lens"
-              className="text-3xl sm:text-5xl font-extrabold text-ink"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-ink"
             />
           </div>
-          <p className="text-muted max-w-md text-base leading-relaxed italic">
+          <p className="font-display text-muted max-w-md text-base leading-relaxed italic">
             Discover real journeys, technical notes, and personal thoughts shared by creators around the globe.
           </p>
         </div>
@@ -830,7 +830,7 @@ export default function Showcase() {
                 </div>
 
                 <div className="flex items-center justify-between px-1 mb-3">
-                  <div className="flex items-center gap-3">
+                  <div className="font-display flex items-center gap-3">
                     <img
                       src={card.avatar}
                       alt={card.author}
@@ -845,11 +845,11 @@ export default function Showcase() {
                   </div>
                 </div>
 
-                <p className="text-ink text-xs px-1 mb-4 line-clamp-2 italic leading-relaxed">
+                <p className="font-sans text-ink text-xs px-1 mb-4 line-clamp-2 leading-relaxed">
                   "{card.caption}"
                 </p>
 
-                <div className="flex items-center justify-between px-1 pt-3 border-t border-line/40 text-[11px]">
+                <div className="font-sans flex items-center justify-between px-1 pt-3 border-t border-line/40 text-[11px]">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-light text-primary font-semibold">
                     <CatIcon className="w-3 h-3" /> {card.category}
                   </span>
@@ -870,7 +870,7 @@ export default function Showcase() {
           <div className="lg:col-span-6 relative h-96 flex items-center justify-center">
             <motion.div
               style={{ x: polaroidLeftX, rotate: polaroidLeftRotate }}
-              className="absolute w-64 p-3 bg-card rounded-2xl border border-line shadow-xl cursor-pointer"
+              className="absolute w-64 p-3 bg-card rounded-xl border border-line shadow-xl cursor-pointer"
             >
               <div className="aspect-square rounded-xl overflow-hidden bg-surface">
                 <img
@@ -884,7 +884,7 @@ export default function Showcase() {
 
             <motion.div
               style={{ x: polaroidRightX, rotate: polaroidRightRotate }}
-              className="absolute w-64 p-3 bg-card rounded-2xl border border-line shadow-xl cursor-pointer"
+              className="absolute w-64 p-3 bg-card rounded-xl border border-line shadow-xl cursor-pointer"
             >
               <div className="aspect-square rounded-xl overflow-hidden bg-surface">
                 <img
@@ -896,7 +896,7 @@ export default function Showcase() {
               <p className="text-center text-xs text-ink font-semibold mt-2.5 italic">"Autumn Valley Walk"</p>
             </motion.div>
 
-            <div className="relative z-10 w-64 p-3.5 bg-card rounded-2xl border border-primary/40 shadow-2xl cursor-pointer">
+            <div className="relative z-10 w-64 p-3.5 bg-card rounded-xl border border-primary/40 shadow-2xl cursor-pointer">
               <div className="aspect-square rounded-xl overflow-hidden bg-surface">
                 <img
                   src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=500&q=80"
@@ -909,16 +909,16 @@ export default function Showcase() {
           </div>
 
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold">
+            <div className="font-display inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold">
               <Share2 className="w-3.5 h-3.5" /> Shared Collections
             </div>
 
             <AnimatedHeading
               text="Create collections together."
-              className="text-3xl sm:text-5xl font-extrabold text-ink leading-tight"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-ink leading-tight"
             />
 
-            <p className="text-muted text-lg leading-relaxed italic">
+            <p className="font-display text-muted text-lg leading-relaxed italic">
               Build collaborative albums with friends and family. Keep every photo from a trip or event together without compromising quality.
             </p>
           </div>
@@ -940,7 +940,7 @@ export default function Showcase() {
             {[...favoritePhotos, ...favoritePhotos].map((photoUrl, idx) => (
               <div
                 key={idx}
-                className="w-72 h-48 sm:w-80 sm:h-56 rounded-3xl overflow-hidden flex-shrink-0 shadow-lg border border-line/50 relative group"
+                className="w-72 h-48 sm:w-80 sm:h-56 rounded-xl overflow-hidden flex-shrink-0 shadow-lg border border-line/50 relative group"
               >
                 <img
                   src={photoUrl}
@@ -959,17 +959,17 @@ export default function Showcase() {
         {/* Glass Box with Message */}
         <div className="max-w-4xl mx-auto px-6 relative z-20 text-center">
           <div className="p-8 sm:p-14 rounded-[2.5rem] bg-card/90 backdrop-blur-xl border border-primary/40 shadow-2xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-light text-primary text-xs font-bold uppercase tracking-wider shadow-sm">
+            <div className="font-display inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-light text-primary text-xs font-bold uppercase tracking-wider shadow-sm">
               <Focus className="w-4 h-4 text-primary" /> Photography without limits.
             </div>
 
             <AnimatedHeading
               text="From deep space astrophotography to street action—everything you look for lives here."
-              className="text-3xl sm:text-5xl font-extrabold text-ink justify-center text-center leading-tight"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-ink justify-center text-center leading-tight"
             />
 
-            <p className="text-muted text-base sm:text-lg max-w-2xl mx-auto leading-relaxed italic">
-              Landscapes, wildlife, portraits, architecture, macro, astrophotography, street photography—every style has a place on Pixora.
+            <p className="font-display text-muted text-base sm:text-lg max-w-2xl mx-auto leading-relaxed italic">
+              Landscapes, wildlife, portraits, architecture, macro, astrophotography, street photography—every style has a place on EIDOLENS.
             </p>
           </div>
         </div>
@@ -982,15 +982,15 @@ export default function Showcase() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold mb-3">
+              <div className="font-display inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-light text-primary text-xs font-semibold mb-3">
                 <Trophy className="w-3.5 h-3.5" /> Creative Growth Arenas
               </div>
               <AnimatedHeading
                 text="Keep improving through creative challenges."
-                className="text-3xl sm:text-5xl font-extrabold text-ink"
+                className="font-display text-3xl sm:text-5xl font-extrabold text-ink"
               />
             </div>
-            <p className="text-muted max-w-md text-base leading-relaxed italic">
+            <p className="font-display text-muted max-w-md text-base leading-relaxed italic">
               Participate in themed photography challenges, discover new ideas, and learn from the community.
             </p>
           </div>
@@ -1000,16 +1000,16 @@ export default function Showcase() {
             {/* Live Arena Prompt Card */}
             <TiltCard className="lg:col-span-7 bg-card border border-primary/40 rounded-[2.5rem] p-8 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between text-xs font-bold mb-6">
+                <div className="font-display flex items-center justify-between text-xs font-bold mb-6">
                   <span className="px-3 py-1 rounded-full bg-primary text-white tracking-wider uppercase">
                     Challenge #48
                   </span>
-                  <span className="flex items-center gap-1.5 text-primary px-3 py-1 rounded-full bg-primary-light">
+                  <span className="font-display flex items-center gap-1.5 text-primary px-3 py-1 rounded-full bg-primary-light">
                     <Clock className="w-3.5 h-3.5" /> 03d : 14h Remaining
                   </span>
                 </div>
 
-                <h3 className="text-3xl font-extrabold text-ink mb-3">
+                <h3 className="font-display text-3xl font-extrabold text-ink mb-3">
                   "Shadows & Long Light"
                 </h3>
                 <p className="text-muted text-sm leading-relaxed mb-6 italic">
@@ -1020,7 +1020,7 @@ export default function Showcase() {
               <div className="pt-6 border-t border-line/60 flex items-center justify-between">
                 <div>
                   <span className="text-xs text-muted block">Creative Grant</span>
-                  <span className="text-2xl font-black text-ink">$500 USD</span>
+                  <span className="font-display text-xl font-black text-ink">2000.00 DZD</span>
                 </div>
                 <div className="text-xs text-muted font-medium italic">
                   Active submission window open
@@ -1030,22 +1030,22 @@ export default function Showcase() {
 
             {/* Earned Community Badges */}
             <div className="lg:col-span-5 bg-card border border-line rounded-[2.5rem] p-8 flex flex-col justify-between">
-              <h4 className="text-xl font-bold text-ink mb-4">Earned Community Badges</h4>
+              <h4 className="font-display text-xl font-bold text-ink mb-4">Earned Community Badges</h4>
               <div className="grid grid-cols-2 gap-4">
                 {[
                   { title: "Golden Hour Master", desc: "Top voted sunset photo", icon: Star },
                   { title: "Quiet Observer", desc: "10 minimal submissions", icon: Eye },
                   { title: "Curator Choice", desc: "Featured in monthly gallery", icon: Award },
-                  { title: "Pioneer", desc: "Early Pixora storyteller", icon: Trophy },
+                  { title: "Pioneer", desc: "Early EIDOLENS storyteller", icon: Trophy },
                 ].map((badge, idx) => {
                   const BIcon = badge.icon;
                   return (
-                    <div key={idx} className="p-4 rounded-2xl bg-surface/60 border border-line/50 text-center space-y-2">
+                    <div key={idx} className="p-4 rounded-xl bg-surface/60 border border-line/50 text-center space-y-2">
                       <div className="w-10 h-10 rounded-full bg-primary-light text-primary mx-auto flex items-center justify-center">
                         <BIcon className="w-5 h-5" />
                       </div>
-                      <h5 className="text-xs font-bold text-ink">{badge.title}</h5>
-                      <p className="text-[10px] text-muted italic">{badge.desc}</p>
+                      <h5 className="font-display text-xs font-bold text-ink">{badge.title}</h5>
+                      <p className="font-sans text-[10px] text-muted italic">{badge.desc}</p>
                     </div>
                   );
                 })}
@@ -1063,16 +1063,16 @@ export default function Showcase() {
         <div className="max-w-4xl mx-auto px-6 space-y-8">
           <AnimatedHeading
             text="Every meaningful photograph deserves a place you'll want to revisit."
-            className="text-4xl sm:text-6xl font-extrabold text-ink justify-center text-center leading-tight"
+            className="font-display text-4xl sm:text-6xl font-extrabold text-ink justify-center text-center leading-tight"
           />
 
-          <p className="text-muted text-lg max-w-xl mx-auto leading-relaxed italic">
+          <p className="font-display text-muted text-lg max-w-xl mx-auto leading-relaxed italic">
             Create your account and start building a collection that reflects your journey, your memories, and your perspective.
           </p>
 
           <MagneticButton
             onClick={() => navigate("/register")}
-            className="px-10 py-5 rounded-2xl bg-primary text-white font-bold text-lg shadow-2xl shadow-primary/25 hover:bg-primary-hover transition-colors inline-flex items-center gap-3 cursor-pointer"
+            className="font-display px-10 py-5 rounded-xl bg-primary text-white font-bold text-lg shadow-2xl shadow-primary/25 hover:bg-primary-hover transition-colors inline-flex items-center gap-3 cursor-pointer"
           >
             Create Your Account
             <ArrowRight className="w-5 h-5" />
@@ -1083,7 +1083,7 @@ export default function Showcase() {
       {/* ========================================================================= */}
       {/* 9. FOOTER                                                                 */}
       {/* ========================================================================= */}
-      <footer className="py-16 bg-card border-t border-line relative z-10 text-xs text-muted">
+      <footer className="font-display py-16 bg-card border-t border-line relative z-10 text-xs text-muted">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           <div className="space-y-4">
             <div className="flex items-center gap-2">
@@ -1091,7 +1091,7 @@ export default function Showcase() {
                 <Camera className="w-4 h-4" />
               </div>
               <span className="text-lg font-black text-ink tracking-tight">
-                PIXORA<span className="text-primary">.</span>
+                EIDOLENS<span className="text-primary">.</span>
               </span>
             </div>
             <p className="leading-relaxed italic">
@@ -1124,7 +1124,7 @@ export default function Showcase() {
         </div>
 
         <div className="max-w-7xl mx-auto px-6 pt-8 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} Pixora Inc. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} EIDOLENS Inc. All rights reserved.</p>
           <p className="italic text-muted">Designed for storytellers.</p>
         </div>
       </footer>

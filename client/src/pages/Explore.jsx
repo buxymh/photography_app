@@ -100,7 +100,7 @@ if (loading) {
           <div
             key={i}
             className="
-              rounded-3xl
+              rounded-xl
               border
               border-line
               bg-card
@@ -163,7 +163,7 @@ return (
 
       {/* Search */}
 
-      <div className="mt-5 max-w-2xl">
+      <div className="font-sans mt-5 max-w-2xl">
         <SearchBar
           value={search}
           onChange={(e) =>
@@ -174,7 +174,7 @@ return (
 
       {/* Categories */}
 
-      <div className="mt-4">
+      <div className="font-sans mt-4">
         <CategoryChips
           categories={categories}
           selected={selectedCategory}

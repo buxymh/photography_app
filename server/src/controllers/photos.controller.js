@@ -180,8 +180,7 @@ export const updatePhoto = async (req, res) => {
     try {
         const {id} = req.params;
         const { description, category_id, visibility } = req.body;
-        const normalizedDescription =
-    description?.trim() || null;
+        const normalizedDescription = description?.trim() || null;
 const photo = await prisma.photos.findUnique({
   where: {
     id,
@@ -201,7 +200,7 @@ if (photo.user_id !== req.user.id) {
             where: {id},
             // data: { description, category_id, visibility, updated_at: new Date() },
 data: {
-    ...(description !== undefined && { normalizedDescription }),
+    ...(description !== undefined && { description: normalizedDescription }),
     ...(category_id !== undefined && { category_id }),
     ...(visibility !== undefined && { visibility }),
     updated_at: new Date(),

@@ -119,7 +119,7 @@ return (
         bg-card
         border
         border-line
-        rounded-3xl
+        rounded-xl
         shadow-xl
         p-8
       "

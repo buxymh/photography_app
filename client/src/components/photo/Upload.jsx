@@ -111,7 +111,7 @@ uploadPhoto(formData)
       className="
         max-w-6xl
         mx-auto
-        rounded-3xl
+        rounded-xl
         border
         border-line
         bg-card
@@ -123,6 +123,7 @@ uploadPhoto(formData)
           text-2xl
           font-bold
           text-ink
+          font-display
         "
       >
         Upload a New Photo
@@ -155,7 +156,7 @@ uploadPhoto(formData)
               items-center
               justify-center
               h-[420px]
-              rounded-3xl
+              rounded-xl
               border-2
               border-dashed
               border-line
@@ -265,7 +266,7 @@ uploadPhoto(formData)
               placeholder="Tell people something about this photo..."
               className="
                 w-full
-                rounded-2xl
+                rounded-xl
                 border
                 border-line
                 bg-background
@@ -301,7 +302,7 @@ uploadPhoto(formData)
               }
               className="
                 w-full
-                rounded-2xl
+                rounded-xl
                 border
                 border-line
                 bg-background
@@ -361,7 +362,7 @@ uploadPhoto(formData)
           {file && (
             <div
               className="
-                rounded-2xl
+                rounded-xl
                 border
                 border-line
                 bg-background
@@ -422,7 +423,7 @@ uploadPhoto(formData)
             className="
               mt-auto
               h-14
-              rounded-2xl
+              rounded-xl
               bg-primary
               text-white
               font-semibold

@@ -74,7 +74,7 @@ export default function AuthIllustration() {
           top-14
           right-14
 
-          rounded-3xl
+          rounded-xl
 
           border
           border-white/20
@@ -109,7 +109,7 @@ export default function AuthIllustration() {
 
           w-72
 
-          rounded-3xl
+          rounded-xl
 
           border
           border-white/20

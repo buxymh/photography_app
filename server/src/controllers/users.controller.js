@@ -103,10 +103,6 @@ if (!existingUser) {
   });
 }
         const { display_name, bio, city, country, is_private, default_category_id, default_visibility, auto_extract_exif, show_exif_data, notify_on_like, notify_on_comment} = req.body;
-const normalizedDisplayName = display_name?.trim();
-const normalizedBio = bio?.trim();
-const normalizedCity = city?.trim();
-const normalizedCountry = country?.trim();
 console.log(req.body);
         const updatedUser = await prisma.users.update({
             where: {id},
@@ -127,10 +123,10 @@ console.log(req.body);
             }
             */
 data: {
-    ...(display_name !== undefined && { display_name: normalizedDisplayName }),
-    ...(bio !== undefined && { bio: normalizedBio }),
-    ...(city !== undefined && { city: normalizedCity }),
-    ...(country !== undefined && { country: normalizedCountry }),
+    ...(display_name !== undefined && { display_name }),
+    ...(bio !== undefined && { bio }),
+    ...(city !== undefined && { city }),
+    ...(country !== undefined && { country }),
     ...(is_private !== undefined && { is_private }),
     ...(default_category_id !== undefined && { default_category_id }),
     ...(default_visibility !== undefined && { default_visibility }),
@@ -152,14 +148,13 @@ export const updateEmail = async (req, res) => {
     try{
         const {id} = req.params;
         const {email} = req.body;
-        const normalizedEmail = email.trim().toLowerCase();
         if (req.user.id !== req.params.id) {
   return res.status(403).json({
     error: "You are not allowed to modify this account",
   });
 }const existingEmail = await prisma.users.findUnique({
     where: {
-        email: normalizedEmail,
+        email,
     },
 });
 
@@ -170,7 +165,7 @@ if (existingEmail && existingEmail.id !== id) {
 }
         const updatedUser = await prisma.users.update({
             where: {id},
-            data: { email: normalizedEmail, email_verified: false, updated_at: new Date() },
+            data: { email, email_verified: false, updated_at: new Date() },
         });
         res.json(updatedUser);
     } catch(error) {
@@ -431,12 +426,6 @@ export const updatePassword = async (req, res) => {
       current_password,
       new_password,
     } = req.body;
-
-    if (!new_password) {
-      return res.status(400).json({
-        error: "New password is required.",
-      });
-    }
 
     const user = await prisma.users.findUnique({
       where: { id },

@@ -60,7 +60,7 @@ navigate("/login", { replace: true });
 
         {/* Logout */}
 
-        <div className="rounded-2xl border border-line bg-card p-6">
+        <div className="rounded-xl border border-line bg-card p-6">
 
           <div className="flex items-start justify-between">
 
@@ -90,7 +90,7 @@ navigate("/login", { replace: true });
 
         {/* Delete Account */}
 
-        <div className="rounded-2xl border border-red-300 bg-red-50 p-6">
+        <div className="rounded-xl border border-red-300 bg-red-50 p-6">
 
           <div className="flex items-start justify-between">
 

@@ -128,7 +128,7 @@ async function handleInvite() {
         className="
           w-full
           max-w-xl
-          rounded-3xl
+          rounded-xl
           bg-card
           border
           border-line
@@ -235,7 +235,7 @@ disabled={inviting}
                     justify-between
                     border
                     border-line
-                    rounded-2xl
+                    rounded-xl
                     px-4
                     py-3
                     cursor-pointer

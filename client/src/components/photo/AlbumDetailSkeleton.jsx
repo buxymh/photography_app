@@ -13,7 +13,7 @@ export default function AlbumDetailSkeleton({
           max-w-7xl
           h-[92vh]
           bg-card
-          rounded-3xl
+          rounded-xl
           border
           border-line
           overflow-hidden
@@ -49,7 +49,7 @@ export default function AlbumDetailSkeleton({
 
             <div className="flex items-center gap-6">
 
-              <div className="w-32 h-32 rounded-2xl bg-line" />
+              <div className="w-32 h-32 rounded-xl bg-line" />
 
               <div>
 
@@ -91,7 +91,7 @@ export default function AlbumDetailSkeleton({
                 key={index}
                 className="
                   aspect-square
-                  rounded-2xl
+                  rounded-xl
                   bg-line
                 "
               />

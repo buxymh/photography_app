@@ -13,13 +13,13 @@ export default function SettingSection({
         bg-card
         border
         border-line
-        rounded-2xl
+        rounded-xl
         p-7
         shadow-sm
       "
     >
       <div className="mb-5">
-        <h2 className="text-xl font-semibold text-ink">
+        <h2 className="font-display text-xl font-semibold text-ink">
           {title}
         </h2>
 

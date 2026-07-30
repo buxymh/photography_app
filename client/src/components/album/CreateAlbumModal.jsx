@@ -140,7 +140,7 @@ const suggestions = useMemo(() => {
             className="
               w-full
               max-w-xl
-              rounded-3xl
+              rounded-xl
               bg-card
               border
               border-line
@@ -250,7 +250,7 @@ const suggestions = useMemo(() => {
                         bg-card
                         border
                         border-line
-                        rounded-2xl
+                        rounded-xl
                         shadow-xl
                         overflow-hidden
                         max-h-60
@@ -596,7 +596,7 @@ async function handleCreateAlbum() {
             className="
               w-full
               max-w-xl
-              rounded-3xl
+              rounded-xl
               bg-card
               border
               border-line
@@ -713,7 +713,7 @@ async function handleCreateAlbum() {
       mt-2
       max-h-60
       overflow-y-auto
-      rounded-2xl
+      rounded-xl
       border
       border-line
       bg-card

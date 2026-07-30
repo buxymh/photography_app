@@ -28,6 +28,7 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
@@ -38,19 +39,19 @@ export default function Register() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!validateForm()) return;
     setLoading(true);
-    setError("");
 
 try {
   const response = await register({
-    display_name: fullName,
-    username,
-    email,
-    password,
-    date_of_birth: dob,
-    country,
-    city,
-  });
+  display_name: fullName.trim(),
+  username: username.trim(),
+  email: email.trim().toLowerCase(),
+  password,
+  date_of_birth: dob || undefined,
+  country: country || undefined,
+  city: city || undefined,
+});
   console.log(response);
   navigate("/verify-email", {
     replace: true,
@@ -131,6 +132,89 @@ const getPasswordStrength = (password) => {
 };
 
 const passwordStrength = getPasswordStrength(password);
+
+const validateForm = () => {
+  const newErrors = {};
+
+  // Full name
+  if (fullName.trim().length > 100) {
+    newErrors.fullName =
+      "Display name must be less than 100 characters.";
+  }
+
+  // Username
+  if (!username.trim()) {
+    newErrors.username = "Username is required.";
+  } else if (username.trim().length < 3) {
+    newErrors.username =
+      "Username must contain at least 3 characters.";
+  } else if (username.trim().length > 30) {
+    newErrors.username =
+      "Username must contain at most 30 characters.";
+  } else if (!/^[a-zA-Z0-9_]+$/.test(username.trim())) {
+    newErrors.username =
+      "Only letters, numbers and underscores are allowed.";
+  }
+
+  // Email
+  if (!email.trim()) {
+    newErrors.email = "Email is required.";
+  } else if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    newErrors.email = "Invalid email address.";
+  }
+
+  // Password
+  if (!password) {
+    newErrors.password = "Password is required.";
+  } else if (password.length < 8) {
+    newErrors.password =
+      "Password must contain at least 8 characters.";
+  } else if (password.length > 100) {
+    newErrors.password =
+      "Password is too long.";
+  }
+
+  // Date of birth
+  if (dob) {
+    const birthDate = new Date(dob);
+    const today = new Date();
+
+    let age =
+      today.getFullYear() - birthDate.getFullYear();
+
+    const m =
+      today.getMonth() - birthDate.getMonth();
+
+    if (
+      m < 0 ||
+      (m === 0 &&
+        today.getDate() < birthDate.getDate())
+    ) {
+      age--;
+    }
+
+    if (age < 14) {
+      newErrors.dob =
+        "You must be at least 14 years old.";
+    }
+  }
+
+  // Country
+  if (country && country.length > 100) {
+    newErrors.country = "Invalid country.";
+  }
+
+  // City
+  if (city && city.length > 100) {
+    newErrors.city = "City name is too long.";
+  }
+
+  setErrors(newErrors);
+
+  return Object.keys(newErrors).length === 0;
+};
 
 const selectStyles = {
   control: (base, state) => ({
@@ -232,7 +316,7 @@ const selectStyles = {
 };
 
   return (
-    <div className="h-screen w-screen bg-background text-ink flex flex-col justify-between overflow-hidden font-sans select-none p-4 md:px-6 md:pt-5 md:pb-2">
+    <div className="h-screen w-screen bg-background text-ink flex flex-col justify-between overflow-hidden font-sans select-none p-4 md:px-6 md:pt-3 md:pb-2">
       
       {/* Butter-Smooth Keyframe Animations */}
 <style>{`
@@ -321,11 +405,11 @@ const selectStyles = {
   </div>
 
   <div className="flex flex-col leading-none">
-    <span className="font-bold text-xl tracking-tight text-ink transition-colors duration-300 ease-out group-hover:text-primary">
-      Pixora
+    <span className="font-display font-bold text-xl tracking-tight text-ink transition-colors duration-300 ease-out group-hover:text-primary">
+      EIDOLENS
     </span>
 
-    <span className="text-xs text-muted hidden sm:block">
+    <span className="font-sans text-xs text-muted hidden sm:block">
       Photos that inspire. · v1.0.0
     </span>
   </div>
@@ -342,20 +426,20 @@ const selectStyles = {
   className="animate-stagger"
   style={{ animationDelay: "0.05s" }}
 >
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-ink tracking-tight flex items-center gap-2 flex-wrap">
+              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-extrabold text-ink tracking-tight flex items-center gap-2 flex-wrap">
                 Join this
-                <span className="relative inline-block text-ink italic font-serif">
+                <span className="font-display relative inline-block text-ink italic font-serif">
                 community
                 </span>
               </h1>
-              <p className="text-[14.5px] md:text-sm text-muted mt-1">
+              <p className="font-sans text-[14.5px] md:text-sm text-muted mt-1">
                 Start sharing and discovering amazing visual stories.
               </p>
             </div>
 
 <form
   onSubmit={handleSubmit}
-  className="space-y-2.5 animate-stagger"
+  className="font-sans space-y-2.5 animate-stagger"
   style={{ animationDelay: ".15s" }}
 >
               {/* Row 1: Full Name & Username */}
@@ -374,12 +458,26 @@ const selectStyles = {
                       type="text"
                       required
                       autoFocus
-                      placeholder="Jane Doe"
+                      placeholder="Display Name"
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+onChange={(e) => {
+  setFullName(e.target.value);
+
+  if (errors.fullName) {
+    setErrors((prev) => ({
+      ...prev,
+      fullName: "",
+    }));
+  }
+}}
                       className="w-full bg-card border border-line hover:border-primary/60 focus:border-primary text-ink text-sm rounded-xl pl-10 pr-3 py-2 outline-none transition-all duration-300 ease-out placeholder:text-muted/50 shadow-sm hover:shadow-md focus:shadow-md hover:-translate-y-0.5 focus:-translate-y-0.5"
                     />
                   </div>
+                  {errors.fullName && (
+  <p className="text-xs text-danger mt-1">
+    {errors.fullName}
+  </p>
+)}
                 </div>
 
                 {/* Username Input */}
@@ -392,12 +490,26 @@ const selectStyles = {
                     <input
                       type="text"
                       required
-                      placeholder="janedoe"
+                      placeholder="username"
                       value={username}
-                      onChange={(e) => setUsername(e.target.value)}
+onChange={(e) => {
+  setUsername(e.target.value);
+
+  if (errors.username) {
+    setErrors((prev) => ({
+      ...prev,
+      username: "",
+    }));
+  }
+}}
                       className="w-full bg-card border border-line hover:border-primary/60 focus:border-primary text-ink text-sm rounded-xl pl-10 pr-3 py-2 outline-none transition-all duration-300 ease-out placeholder:text-muted/50 shadow-sm hover:shadow-md focus:shadow-md hover:-translate-y-0.5 focus:-translate-y-0.5"
                     />
                   </div>
+{errors.username && (
+  <p className="text-[11px] text-danger">
+    {errors.username}
+  </p>
+)}
                 </div>
               </div>
 
@@ -418,10 +530,24 @@ const selectStyles = {
                       required
                       placeholder="you@example.com"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+onChange={(e) => {
+  setEmail(e.target.value);
+
+  if (errors.email) {
+    setErrors((prev) => ({
+      ...prev,
+      email: "",
+    }));
+  }
+}}
                       className="w-full bg-card border border-line hover:border-primary/60 focus:border-primary text-ink text-sm rounded-xl pl-10 pr-3 py-2 outline-none transition-all duration-300 ease-out placeholder:text-muted/50 shadow-sm hover:shadow-md focus:shadow-md hover:-translate-y-0.5 focus:-translate-y-0.5"
                     />
                   </div>
+{errors.email && (
+  <p className="text-xs text-danger mt-1">
+    {errors.email}
+  </p>
+)}
                 </div>
 
                 {/* Date of Birth Input */}
@@ -436,10 +562,24 @@ const selectStyles = {
   required
   max={maxBirthDate}
   value={dob}
-  onChange={(e) => setDob(e.target.value)}
+onChange={(e) => {
+  setDob(e.target.value);
+
+  if (errors.dob) {
+    setErrors((prev) => ({
+      ...prev,
+      dob: "",
+    }));
+  }
+}}
                       className="w-full bg-card border border-line hover:border-primary/60 focus:border-primary text-ink text-sm rounded-xl pl-10 pr-3 py-2 outline-none transition-all duration-300 ease-out placeholder:text-muted/50 shadow-sm hover:shadow-md focus:shadow-md hover:-translate-y-0.5 focus:-translate-y-0.5"
                     />
                   </div>
+{errors.dob && (
+  <p className="text-xs text-danger mt-1">
+    {errors.dob}
+  </p>
+)}
                 </div>
               </div>
 
@@ -479,10 +619,17 @@ const selectStyles = {
       countries.find((c) => c.value === country) ||
       null
     }
-    onChange={(selected) => {
-      setCountry(selected.value);
-      setCity("");
-    }}
+onChange={(selected) => {
+  setCountry(selected.value);
+  setCity("");
+
+  if (errors.country) {
+    setErrors((prev) => ({
+      ...prev,
+      country: "",
+    }));
+  }
+}}
     placeholder="Select country..."
     isSearchable
     styles={selectStyles}
@@ -490,7 +637,11 @@ const selectStyles = {
     menuPosition="fixed"
   />
 </div>
-
+{errors.country && (
+  <p className="text-xs text-danger mt-1">
+    {errors.country}
+  </p>
+)}
   </div>
 
   {/* City */}
@@ -524,9 +675,16 @@ const selectStyles = {
       cities.find((c) => c.value === city) ||
       null
     }
-    onChange={(selected) =>
-      setCity(selected.value)
-    }
+onChange={(selected) => {
+  setCity(selected.value);
+
+  if (errors.city) {
+    setErrors((prev) => ({
+      ...prev,
+      city: "",
+    }));
+  }
+}}
     placeholder="Select city..."
     isSearchable
     isDisabled={!country}
@@ -535,7 +693,11 @@ const selectStyles = {
     menuPosition="fixed"
   />
 </div>
-
+{errors.city && (
+  <p className="text-xs text-danger mt-1">
+    {errors.city}
+  </p>
+)}
   </div>
 
 </div>
@@ -555,7 +717,16 @@ const selectStyles = {
                     required
                     placeholder="Create a strong password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+onChange={(e) => {
+  setPassword(e.target.value);
+
+  if (errors.password) {
+    setErrors((prev) => ({
+      ...prev,
+      password: "",
+    }));
+  }
+}}
                     className="w-full bg-card border border-line hover:border-primary/60 focus:border-primary text-ink text-sm rounded-xl pl-10 pr-10 py-2 outline-none transition-all duration-300 ease-out placeholder:text-muted/50 shadow-sm hover:shadow-md focus:shadow-md hover:-translate-y-0.5 focus:-translate-y-0.5"
                   />
                   <button
@@ -570,6 +741,11 @@ const selectStyles = {
                     )}
                   </button>
                 </div>
+{errors.password && (
+  <p className="text-xs text-danger mt-1">
+    {errors.password}
+  </p>
+)}
                 <div className="mt-2 space-y-1">
   <div className="w-full h-1.5 rounded-full bg-line overflow-hidden">
     <div
@@ -618,7 +794,7 @@ const selectStyles = {
   style={{ animationDelay: ".70s" }}
                 type="submit"
                 disabled={loading}
-                className="animate-stagger btn-primary group w-full py-2.5 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-out mt-1"
+                className="font-display animate-stagger btn-primary group w-full py-2.5 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-300 ease-out mt-1"
               >
                 <UserPlus className="w-4 h-4 transition-transform duration-500 ease-out group-hover:scale-110" />
                 <span>{loading ? "Creating account..." : "Create account"}</span>
@@ -687,11 +863,11 @@ const selectStyles = {
         
               {/* Log in prompt */}
 <p
-  className="text-center text-[14.5px] text-muted pt-1 animate-stagger"
+  className="font-sans text-center text-[14.5px] text-muted pt-1 animate-stagger"
   style={{ animationDelay: "1s" }}
 >
                 Already have an account?{" "}
-                <Link to="/login" className="font-semibold text-primary hover:underline transition-colors duration-200">
+                <Link to="/login" className="font-display font-semibold text-primary hover:underline transition-colors duration-200">
                   Log in
                 </Link>
               </p>

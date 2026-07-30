@@ -23,6 +23,11 @@ export default function ChangePassword() {
     useState("");
 
   const [loading, setLoading] = useState(false);
+const [errors, setErrors] = useState({
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+});
 
   useEffect(() => {
     async function loadUser() {
@@ -52,29 +57,39 @@ export default function ChangePassword() {
     );
   }
 
+function validateForm() {
+  const newErrors = {};
+
+  if (!currentPassword.trim()) {
+    newErrors.currentPassword = "Current password is required.";
+  }
+
+  if (newPassword.length < 8) {
+    newErrors.newPassword =
+      "Password must contain at least 8 characters.";
+  }
+
+  if (currentPassword === newPassword) {
+    newErrors.newPassword =
+      "New password must be different from the current password.";
+  }
+
+  if (newPassword !== confirmPassword) {
+    newErrors.confirmPassword =
+      "Passwords do not match.";
+  }
+
+  setErrors(newErrors);
+
+  return Object.keys(newErrors).length === 0;
+}
+
   const isGoogleUser = !!user.google_id;
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    if (newPassword.length < 8) {
-      toast.error(
-        "Password must contain at least 8 characters."
-      );
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      toast.error("Passwords do not match.");
-      return;
-    }
-
-if (currentPassword === newPassword) {
-  toast.error(
-    "New password must be different from the current password."
-  );
-  return;
-}
+if (!validateForm()) return;
 
     setLoading(true);
 
@@ -120,7 +135,7 @@ navigate("/settings");
 
       <div className="max-w-xl mx-auto">
 
-        <div className="bg-card border border-line rounded-3xl p-8 shadow">
+        <div className="bg-card border border-line rounded-xl p-8 shadow">
 
           <h1 className="text-3xl font-bold text-ink">
             Change Password
@@ -133,7 +148,7 @@ navigate("/settings");
           {isGoogleUser ? (
             <div className="space-y-5">
 
-              <div className="rounded-2xl border border-line bg-background p-6">
+              <div className="rounded-xl border border-line bg-background p-6">
 
                 <h2 className="font-semibold text-ink">
                   Google Account
@@ -142,7 +157,7 @@ navigate("/settings");
                 <p className="text-muted mt-2">
                   Your account uses Google Sign-In.
                   Passwords are managed by Google and
-                  cannot be changed from Pixora.
+                  cannot be changed from EIDOLENS.
                 </p>
 
               </div>
@@ -164,27 +179,51 @@ navigate("/settings");
                 label="Current Password"
                 type="password"
                 value={currentPassword}
-                onChange={(e) =>
-                  setCurrentPassword(e.target.value)
-                }
+                error={errors.currentPassword}
+onChange={(e) => {
+  setCurrentPassword(e.target.value);
+
+  if (errors.currentPassword) {
+    setErrors((prev) => ({
+      ...prev,
+      currentPassword: "",
+    }));
+  }
+}}
               />
 
               <SettingInput
                 label="New Password"
                 type="password"
                 value={newPassword}
-                onChange={(e) =>
-                  setNewPassword(e.target.value)
-                }
+                error={errors.newPassword}
+onChange={(e) => {
+  setNewPassword(e.target.value);
+
+  if (errors.newPassword) {
+    setErrors((prev) => ({
+      ...prev,
+      newPassword: "",
+    }));
+  }
+}}
               />
 
               <SettingInput
                 label="Confirm Password"
                 type="password"
                 value={confirmPassword}
-                onChange={(e) =>
-                  setConfirmPassword(e.target.value)
-                }
+                error={errors.confirmPassword}
+onChange={(e) => {
+  setConfirmPassword(e.target.value);
+
+  if (errors.confirmPassword) {
+    setErrors((prev) => ({
+      ...prev,
+      confirmPassword: "",
+    }));
+  }
+}}
               />
 
               <div className="flex justify-end gap-3">

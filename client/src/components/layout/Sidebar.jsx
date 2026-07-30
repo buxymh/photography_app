@@ -110,7 +110,7 @@ export default function Sidebar() {
             mb-0
           "
         >
-          PIXORA
+          EIDOLENS
         </span>
       </div>
 
@@ -180,7 +180,7 @@ className="
     relative
     w-13
     h-13
-    rounded-2xl
+    rounded-xl
     bg-primary
     text-white
     flex

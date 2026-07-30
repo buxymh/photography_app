@@ -30,7 +30,7 @@ export default function ProfileTabs({
           grid
           grid-cols-4
           gap-2
-          rounded-2xl
+          rounded-xl
           border
           border-line
           bg-card
@@ -210,7 +210,7 @@ export default function ProfileTabs({
 
         {/* Tabs */}
 
-        <div className="relative flex-1 border-b border-line">
+        <div className="font-display relative flex-1 border-b border-line">
 
           <div
             className="grid"

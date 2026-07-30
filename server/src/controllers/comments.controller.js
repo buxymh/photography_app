@@ -2,7 +2,7 @@ import prisma from "../lib/prisma.js";
 
 export const getCommentsByPhotoId = async (req, res) => {
   try {
-    const { photoId } = req.params;
+    const { photoId } = req.validatedParams;
 
     const comments = await prisma.comments.findMany({
       where: { photo_id: photoId },
@@ -45,7 +45,7 @@ export const getCommentsByPhotoId = async (req, res) => {
 
 export const createComment = async (req, res) => {
   try {
-    const { photo_id, parent_comment_id, content } = req.body;
+    const { photo_id, parent_comment_id, content } = req.validatedBody;
     const user_id = req.user.id;
 const photo = await prisma.photos.findUnique({
     where: {
@@ -58,11 +58,6 @@ if (!photo) {
         error: "Photo not found",
     });
 }
-    if (!photo_id || !content?.trim()) {
-      return res.status(400).json({
-        error: "Photo and comment content are required",
-      });
-    }
 
     const newComment = await prisma.comments.create({
       data: {
@@ -154,8 +149,8 @@ if (!photo) {
 
 export const updateComment = async (req, res) => {
   try {
-    const { id } = req.params;
-    const { content } = req.body;
+    const { id } = req.validatedParams;
+    const { content } = req.validateBody;
 
     const comment = await prisma.comments.findUnique({
       where: {
@@ -196,7 +191,7 @@ export const updateComment = async (req, res) => {
 
 export const deleteComment = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.validateParams;
 
     const comment = await prisma.comments.findUnique({
       where: {

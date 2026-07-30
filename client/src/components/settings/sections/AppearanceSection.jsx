@@ -50,7 +50,7 @@ export default function AppearanceSection() {
               onClick={() => handleThemeChange(option.value)}
               className={`
                 w-full
-                rounded-2xl
+                rounded-xl
                 border
                 p-5
                 text-left

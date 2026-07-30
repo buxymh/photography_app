@@ -35,7 +35,7 @@ export default function AuthForm({
 
           <div>
             <h2 className="text-xl font-bold text-ink">
-              Pixora
+              EIDOLENS
             </h2>
 
             <p className="text-sm text-muted">

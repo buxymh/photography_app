@@ -8,10 +8,22 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+const [errors, setErrors] = useState({
+  email: "",
+});
 
   async function handleSubmit(e) {
     e.preventDefault();
+const newErrors = {};
 
+if (!email.trim()) {
+  newErrors.email = "Email is required.";
+}
+
+if (Object.keys(newErrors).length) {
+  setErrors(newErrors);
+  return;
+}
     setLoading(true);
     setError("");
 
@@ -65,13 +77,13 @@ return (
         bg-card
         border
         border-line
-        rounded-3xl
+        rounded-xl
         shadow-xl
         p-8
       "
     >
 
-      {/* Pixora Logo */}
+      {/* EIDOLENS Logo */}
 
       <div className="flex justify-center mb-6">
 
@@ -107,7 +119,15 @@ return (
           type="email"
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+onChange={(e) => {
+  setEmail(e.target.value);
+
+  if (errors.email) {
+    setErrors({ email: "" });
+  }
+
+  if (error) setError("");
+}}
           placeholder="you@example.com"
           className="
             w-full
@@ -123,7 +143,11 @@ return (
         />
 
       </div>
-
+{errors.email && (
+  <p className="text-xs text-danger mt-1">
+    {errors.email}
+  </p>
+)}
       {error && (
         <div
           className="

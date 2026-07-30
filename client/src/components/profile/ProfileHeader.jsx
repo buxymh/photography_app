@@ -9,7 +9,7 @@ function ProfileHeader({ profile, isOwnProfile }) {
       className="
         relative
         overflow-hidden
-        rounded-2xl
+        rounded-xl
         border
         border-line
         bg-card
@@ -85,7 +85,7 @@ function ProfileHeader({ profile, isOwnProfile }) {
       {/* Center */}
 
       <div className="relative z-10 flex-1">
-        <h2 className="text-3xl font-bold text-ink">
+        <h2 className="font-display text-2xl font-bold text-ink">
           {profile.display_name || profile.username}
         </h2>
 
@@ -105,7 +105,7 @@ function ProfileHeader({ profile, isOwnProfile }) {
         </p>
 
         {profile.bio && (
-          <p className="mt-5 max-w-2xl leading-7 text-ink/80">
+          <p className="mt-5 max-w-2xl leading-7 text-ink/80 italic">
             {profile.bio}
           </p>
         )}
