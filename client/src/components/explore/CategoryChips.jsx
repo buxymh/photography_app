@@ -4,19 +4,36 @@ export default function CategoryChips({
   onSelect,
 }) {
   return (
-    <div className="flex flex-wrap gap-1">
-
+<div
+  className="
+    flex
+    gap-2
+    overflow-x-auto
+    pb-2
+    scrollbar-hide
+    whitespace-nowrap
+  "
+>
       {categories.map((category) => (
         <button
           key={category.id}
           onClick={() => onSelect(category.name)}
           className={`
-            px-3.5
+            px-3
+            sm:px-3.5
             py-1.5
+            shrink-0
             rounded-full
-            text-sm
+
+            text-xs
+            sm:text-sm
+
             font-medium
+
             border
+
+            whitespace-nowrap
+
             transition-all
             duration-300
 

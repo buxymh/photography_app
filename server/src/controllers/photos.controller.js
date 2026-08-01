@@ -99,81 +99,77 @@ export const createPhoto = async (req, res) => {
 */
 
 export const uploadPhoto = async (req, res) => {
-    try{
-        const { category_id, description, visibility } = req.body;
-        const user_id = req.user.id;
-const normalizedDescription =
-    description?.trim() || null;
-        if (!req.file) {
-            return res.status(400).json({ error: 'no image file provided' });
-        }
+  let cloudinaryResult;
+  try {
+    const { category_id, description, visibility } = req.body;
+    const user_id = req.user.id;
+    const normalizedDescription = description?.trim() || null;
 
-        let exifResult = null;
-        try{
-            exifResult = await exifr.parse(req.file.buffer);
-        } catch(exifError) {
-            exifResult = null;
-        }
-
-        const cloudinaryResult = await new Promise((resolve, reject) => {
-            const stream = cloudinary.uploader.upload_stream(
-                { folder: 'photo_app' },
-                (error, result) => {
-                    if (error) reject(error);
-                    else resolve(result);
-                }
-            );
-            stream.end(req.file.buffer);
-        });
-
-        const formatMap = {
-            jpg: 'jpeg',
-            jpeg: 'jpeg',
-            png: 'png',
-            webp: 'webp',
-            heif: 'heif',
-            tiff: 'tiff',
-        };
-        const normalizedFormat = formatMap[cloudinaryResult.format] || cloudinaryResult.format;
-
-        const newPhoto = await prisma.photos.create({
-            data: {
-                user_id,
-                category_id,
-                description: normalizedDescription,
-                visibility: visibility || "public",
-                img_url: cloudinaryResult.secure_url,
-                width: cloudinaryResult.width,
-                height: cloudinaryResult.height,
-                file_size: cloudinaryResult.bytes,
-                img_format: normalizedFormat,
-            },
-        });
-
-        if (exifResult) {
-            await prisma.exif_data.create({
-                data: {
-                    photo_id: newPhoto.id,
-                    camera_make: exifResult.Make || null,
-                    camera_model: exifResult.Model || null,
-                    lens_model: exifResult.LensModel || null,
-                    focal_length: exifResult.FocalLength || null,
-                    iso: exifResult.ISO || null,
-                    aperture: exifResult.FNumber || null,
-                    shutter_speed: exifResult.ExposureTime ? `1/${Math.round(1 / exifResult.ExposureTime)}` : null,
-                    white_balance: exifResult.white_balance?.toString() || null,
-                },
-            });
-        }
-
-        res.status(201).json(newPhoto);
-    } catch(error) {
-        console.log(error);
-        if(cloudinaryResult){
-      await cloudinary.uploader.destroy(publicId);
-   }
-        res.status(500).json({ error: 'error uploading photo' });
+    if (!req.file) {
+      return res.status(400).json({ error: 'no image file provided' });
     }
+
+    let exifResult = null;
+    try {
+      exifResult = await exifr.parse(req.file.buffer);
+    } catch (exifError) {
+      exifResult = null;
+    }
+
+    cloudinaryResult = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: 'photo_app' },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        }
+      );
+      stream.end(req.file.buffer);
+    });
+
+    const formatMap = {
+      jpg: 'jpeg', jpeg: 'jpeg', png: 'png', webp: 'webp', heif: 'heif', tiff: 'tiff',
+    };
+    const normalizedFormat = formatMap[cloudinaryResult.format] || cloudinaryResult.format;
+
+    const newPhoto = await prisma.photos.create({
+      data: {
+        user_id,
+        category_id,
+        description: normalizedDescription,
+        visibility: visibility || "public",
+        img_url: cloudinaryResult.secure_url,
+        width: cloudinaryResult.width,
+        height: cloudinaryResult.height,
+        file_size: cloudinaryResult.bytes,
+        img_format: normalizedFormat,
+      },
+    });
+
+    if (exifResult) {
+      await prisma.exif_data.create({
+        data: {
+          photo_id: newPhoto.id,
+          camera_make: exifResult.Make || null,
+          camera_model: exifResult.Model || null,
+          lens_model: exifResult.LensModel || null,
+          focal_length: exifResult.FocalLength || null,
+          iso: exifResult.ISO || null,
+          aperture: exifResult.FNumber || null,
+          shutter_speed: exifResult.ExposureTime ? `1/${Math.round(1 / exifResult.ExposureTime)}` : null,
+          white_balance: exifResult.white_balance?.toString() || null,
+        },
+      });
+    }
+
+    res.status(201).json(newPhoto);
+  } catch (error) {
+    console.log(error);
+    if (cloudinaryResult?.public_id) {
+      await cloudinary.uploader.destroy(cloudinaryResult.public_id).catch(() => {});
+    }
+    res.status(500).json({ error: 'error uploading photo' });
+  }
 };
 
 export const updatePhoto = async (req, res) => {

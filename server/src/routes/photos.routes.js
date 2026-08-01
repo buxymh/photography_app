@@ -23,6 +23,7 @@ import {
   photoIdSchema,
   userPhotosSchema,
 } from "../validations/photo.validation.js";
+import { optionalAuth } from "../middleware/optionalAuth.middleware.js";
 import { uploadLimiter } from "../middleware/rateLimit.middleware.js";
 
 const router = Router();
@@ -35,12 +36,14 @@ router.get(
 
 router.get(
   "/user/:userId",
+  optionalAuth,
   validateParams(userPhotosSchema),
   getPhotosByUserId
 );
 
 router.get(
   "/:id",
+  optionalAuth,
   validateParams(photoIdSchema),
   getPhotoById
 );

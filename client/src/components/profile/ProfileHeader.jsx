@@ -5,22 +5,28 @@ import Avatar from "../common/Avatar";
 
 function ProfileHeader({ profile, isOwnProfile }) {
   return (
-    <div
-      className="
-        relative
-        overflow-hidden
-        rounded-xl
-        border
-        border-line
-        bg-card
-        pl-22
-        pr-32
-        py-9
-        flex
-        items-center
-        gap-10
-      "
-    >
+<div
+  className="
+    relative
+    overflow-hidden
+    rounded-xl
+    border
+    border-line
+    bg-card
+    px-5
+    sm:px-8
+    lg:pl-22
+    lg:pr-32
+    py-7
+    lg:py-9
+    flex
+    flex-col
+    lg:flex-row
+    items-center
+    gap-6
+    lg:gap-10
+  "
+>
       {/* Decorative circle */}
 
       <div
@@ -43,7 +49,7 @@ function ProfileHeader({ profile, isOwnProfile }) {
           <Avatar
             url={profile.avatar_url}
             username={profile.username}
-            size="w-48 h-48"
+            size="w-28 h-28 sm:w-36 sm:h-36 lg:w-48 lg:h-48"
           />
 
           {isOwnProfile && (
@@ -84,7 +90,7 @@ function ProfileHeader({ profile, isOwnProfile }) {
 
       {/* Center */}
 
-      <div className="relative z-10 flex-1">
+      <div className="relative z-10 flex-1 text-center lg:text-left">
         <h2 className="font-display text-2xl font-bold text-ink">
           {profile.display_name || profile.username}
         </h2>

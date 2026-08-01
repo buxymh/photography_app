@@ -1,148 +1,3 @@
-/*
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { getUserProfile } from '../api/users.api';
-import PhotoDetail from '../components/photo/PhotoDetails';
-import AlbumDetail from '../components/photo/AlbumDetail';
-import { getLikedPhotosByUserId } from '../api/likes.api';
-import ProfileHeader from "../components/profile/ProfileHeader";
-import PageContainer from "../components/layout/PageContainer";
-import PageHeader from "../components/layout/PageHeader";
-import ProfileTabs from "../components/profile/ProfileTabs";
-import ProfileContent from "../components/profile/ProfileContent";
-import { Plus } from "lucide-react";
-import CreateAlbumModal from "../components/album/CreateAlbumModal";
-
-const TEMP_USER_ID = 'housses_id';
-
-function Profile() {
-  const { userId } = useParams();
-  const isOwnProfile = userId === TEMP_USER_ID;
-  const [profile, setProfile] = useState(null);
-  const [activeTab, setActiveTab] = useState('photos');
-  const [selectedPhotoId, setSelectedPhotoId] = useState(null);
-  const [selectedAlbumId, setSelectedAlbumId] = useState(null);
-  const [favoritePhotos, setFavoritePhotos] = useState([]);
-  const [showCreateAlbum, setShowCreateAlbum] = useState(false);
-  
-  useEffect(() => {
-    getUserProfile(userId)
-      .then((response) => setProfile(response.data))
-      .catch((error) => console.log(error));
-  }, [userId]);
-
-  useEffect(() => {
-  if (activeTab === 'favorites') {
-    getLikedPhotosByUserId(userId)
-      .then((response) => setFavoritePhotos(response.data))
-      .catch((error) => console.log(error));
-  }
-}, [activeTab, userId]);
-
-  if (!profile) {
-  return (
-    <PageContainer>
-      <PageHeader title="Profile" />
-      <p className="text-muted">Loading profile...</p>
-    </PageContainer>
-  );
-}
-
-  const photosWithUser = profile.photos.map((photo) => ({
-    ...photo,
-    users: { id: profile.id, username: profile.username, avatar_url: profile.avatar_url },
-  }));
-
-  console.log(profile.photos);
-console.log(photosWithUser);
-
-  const tabs = ['photos', 'favorites', ...(isOwnProfile ? ['albums', 'upload'] : ['albums'])];
-
-  return (
-    <PageContainer>
-      <PageHeader title="Profile" />
-
-<ProfileHeader
-  profile={profile}
-  isOwnProfile={isOwnProfile}
-/>
-
-<ProfileTabs
-  tabs={tabs}
-  activeTab={activeTab}
-  onChange={setActiveTab}
-  rightContent={
-    isOwnProfile &&
-    activeTab === "albums" && (
-      <button
-  onClick={() => setShowCreateAlbum(true)}
-        className="
-          flex
-          items-center
-          gap-2
-          px-3
-          py-2
-          rounded-xl
-          bg-primary
-          text-white
-          hover:bg-primary-hover
-          transition-all
-          shadow-sm
-        "
-      >
-        <Plus size={18} />
-
-        New Album
-      </button>
-    )
-  }
-/>
-
-      <div className="pb-10">
-        <ProfileContent
-    activeTab={activeTab}
-    photos={photosWithUser}
-    albums={profile.albums}
-    favorites={favoritePhotos}
-    selectedPhoto={setSelectedPhotoId}
-    selectedAlbum={setSelectedAlbumId}
-    onUploadSuccess={() => {
-        setActiveTab("photos");
-
-        getUserProfile(userId).then((response) =>
-            setProfile(response.data)
-        );
-    }}
-/>
-      </div>
-
-      {selectedPhotoId && (
-        <PhotoDetail photoId={selectedPhotoId} onClose={() => setSelectedPhotoId(null)} />
-      )}
-
-      {selectedAlbumId && (
-        <AlbumDetail
-          albumId={selectedAlbumId}
-          onClose={() => setSelectedAlbumId(null)}
-          onDeleted={() => {
-  getUserProfile(userId)
-    .then((response) => setProfile(response.data));
-}}
-        />
-        
-      )}
-
-      <CreateAlbumModal
-  open={showCreateAlbum}
-  onClose={() => setShowCreateAlbum(false)}
-/>
-    </PageContainer>
-  );
-}
-
-export default Profile;
-*/
-
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -286,21 +141,23 @@ if (!profile) {
 
       {/* Profile Header */}
 
-      <div
-        className="
-          mt-3
-          rounded-xl
-          border
-          border-line
-          bg-card
-          pt-15
-          pb-11
-          pl-22
-          pr-42
-          animate-pulse
-        "
-      >
-        <div className="flex gap-10 items-center">
+<div
+  className="
+    mt-3
+    rounded-xl
+    border
+    border-line
+    bg-card
+    px-5
+    sm:px-8
+    lg:pl-22
+    lg:pr-42
+    py-8
+    lg:py-11
+    animate-pulse
+  "
+>
+  <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-center">
 
           <div className="w-48 h-48 rounded-full bg-line mb-12" />
 
@@ -338,7 +195,7 @@ if (!profile) {
 
       {/* Photos */}
 
-      <div className="grid grid-cols-4 gap-6 mt-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6 mt-4">
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}

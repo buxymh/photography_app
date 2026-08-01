@@ -1,9 +1,18 @@
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
-import { generateToken } from "../utils/jwt.js";
+//import { generateToken } from "../utils/jwt.js";
+//import { createSession } from "../utils/session.js";
 import transporter from "../utils/mail.js";
 import { verifyGoogleToken } from "../utils/google.js";
 import { OAuth2Client } from "google-auth-library";
+import {
+  createSession,
+  rotateSession,
+  deleteSession,
+  deleteAllSessions,
+  verifySession,
+} from "../utils/session.js";
+
 const googleClient = new OAuth2Client(
   process.env.GOOGLE_CLIENT_ID
 );
@@ -196,29 +205,28 @@ const newUser = await prisma.users.create({
     email,
     display_name,
     avatar_url,
-
-    // Google accounts are already verified
-    email_verified: true,
-
-    // Google users don't use passwords
+    google_id: payload.sub,
+    email_verified: true,        //google accounts are already verified
     password_hash: null,
-
     verification_code: null,
     verification_expiry: null,
   },
 });
 
 // Generate JWT
-const token = generateToken(newUser);
+const { accessToken, refreshToken } = await createSession(user, req);
 
-return res.status(201).json({
-  token,
-  user: {
-    id: newUser.id,
-    username: newUser.username,
-    email: newUser.email,
-    avatar_url: newUser.avatar_url,
-  },
+res.cookie("refreshToken", refreshToken, {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  maxAge: 30 * 24 * 60 * 60 * 1000,
+  path: "/",
+});
+
+return res.json({
+  accessToken,
+  user: { id: user.id, username: user.username, email: user.email, avatar_url: user.avatar_url },
 });
 
   } catch (error) {
@@ -280,17 +288,20 @@ export const verifyEmail = async (req, res) => {
       },
     });
 
-    const token = generateToken(user);
+const { accessToken, refreshToken } = await createSession(user, req);
 
-    return res.json({
-      token,
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        avatar_url: user.avatar_url,
-      },
-    });
+res.cookie("refreshToken", refreshToken, {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  maxAge: 30 * 24 * 60 * 60 * 1000,
+  path: "/",
+});
+
+return res.json({
+  accessToken,
+  user: { id: user.id, username: user.username, email: user.email, avatar_url: user.avatar_url },
+});
 
   } catch (error) {
     console.log(error);
@@ -447,17 +458,21 @@ export const googleLogin = async (req, res) => {
       }
     }
 
-    const token = generateToken(user);
+const { accessToken, refreshToken } = await createSession(user, req);
 
-    return res.json({
-      token,
-      user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        avatar_url: user.avatar_url,
-      },
-    });
+res.cookie("refreshToken", refreshToken, {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  maxAge: 30 * 24 * 60 * 60 * 1000,
+  path: "/",
+});
+
+return res.json({
+  accessToken,
+  user: { id: user.id, username: user.username, email: user.email, avatar_url: user.avatar_url },
+});
+
   } catch (error) {
     console.log(error);
 
@@ -593,7 +608,9 @@ export const login = async (req, res) => {
     const { email, password } = req.body;
 
     const user = await prisma.users.findUnique({
-      where: { email },
+      where: {
+        email,
+      },
     });
 
     if (!user) {
@@ -608,6 +625,12 @@ export const login = async (req, res) => {
       });
     }
 
+    if (!user.password_hash) {
+      return res.status(401).json({
+        error: "Please log in using Google.",
+      });
+    }
+
     const passwordMatches = await bcrypt.compare(
       password,
       user.password_hash
@@ -619,16 +642,70 @@ export const login = async (req, res) => {
       });
     }
 
-if (!user.email_verified) {
-  return res.status(403).json({
-    error: "Please verify your email before logging in.",
-  });
-}
+    if (!user.email_verified) {
+      return res.status(403).json({
+        error: "Please verify your email before logging in.",
+      });
+    }
 
-    const token = generateToken(user);
+const {
+  accessToken,
+  refreshToken,
+} = await createSession(user, req);
 
-    res.json({
-      token,
+res.cookie("refreshToken", refreshToken, {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax", // use "none" + secure:true only if frontend/backend are on different HTTPS domains
+  maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+  path: "/",
+});
+
+return res.json({
+  accessToken,
+  user: {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    avatar_url: user.avatar_url,
+  },
+});
+
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      error: "Login failed",
+    });
+  }
+};
+
+export const refresh = async (req, res) => {
+  try {
+    const refreshToken = req.cookies.refreshToken;
+
+    if (!refreshToken) {
+      return res.status(401).json({
+        error: "Refresh token missing.",
+      });
+    }
+
+    const {
+      accessToken,
+      refreshToken: newRefreshToken,
+      user,
+    } = await rotateSession(refreshToken, req);
+
+    res.cookie("refreshToken", newRefreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+
+    return res.json({
+      accessToken,
       user: {
         id: user.id,
         username: user.username,
@@ -640,12 +717,49 @@ if (!user.email_verified) {
   } catch (error) {
     console.log(error);
 
-    res.status(500).json({
-      error: "Login failed",
+    return res.status(401).json({
+      error: "Invalid or expired refresh token.",
     });
   }
 };
 
-export const logout = async (req, res) => {};
+export const logout = async (req, res) => {
+  try {
+    const refreshToken = req.cookies.refreshToken;
+
+    const { session } =
+      await verifySession(refreshToken);
+
+    await deleteSession(session.id);
+
+    res.json({
+      message: "Logged out successfully.",
+    });
+
+  } catch (error) {
+    console.log(error);
+
+    res.status(401).json({
+      error: "Invalid refresh token.",
+    });
+  }
+};
+
+export const logoutAll = async (req, res) => {
+  try {
+    await deleteAllSessions(req.user.id);
+
+    res.json({
+      message: "Logged out from all devices.",
+    });
+
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      error: "Logout failed.",
+    });
+  }
+};
 
 export const getCurrentUser = async (req, res) => {};

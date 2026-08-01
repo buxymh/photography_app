@@ -1,5 +1,4 @@
 import { Router } from "express";
-
 import {
   register,
   verifyEmail,
@@ -9,12 +8,12 @@ import {
   forgotPassword,
   resetPassword,
   login,
+  refresh,
+  logout,
+  logoutAll,
 } from "../controllers/auth.controller.js";
-
-import {
-  validateBody,
-} from "../middleware/validate.js";
-
+import { authenticateToken } from "../middleware/auth.middleware.js";
+import { validateBody } from "../middleware/validate.js";
 import {
   registerSchema,
   loginSchema,
@@ -27,10 +26,9 @@ import { authLimiter } from "../middleware/rateLimit.middleware.js";
 
 const router = Router();
 
-router.use(authLimiter);
-
 router.post(
   "/register",
+  authLimiter,
   validateBody(registerSchema),
   register
 );
@@ -59,6 +57,7 @@ router.post(
 
 router.post(
   "/forgot-password",
+  authLimiter,
   validateBody(forgotPasswordSchema),
   forgotPassword
 );
@@ -71,8 +70,25 @@ router.post(
 
 router.post(
   "/login",
+  authLimiter,
   validateBody(loginSchema),
   login
+);
+
+router.post(
+  "/refresh",
+  refresh
+);
+
+router.post(
+  "/logout",
+  logout
+);
+
+router.post(
+  "/logout-all",
+  authenticateToken,
+  logoutAll
 );
 
 export default router;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { getAllPhotos } from "../api/photos.api";
 import { getAllCategories } from "../api/categories.api";
@@ -55,21 +55,23 @@ useEffect(() => {
   loadExplore();
 }, []);
 
-  const filteredPhotos = photos.filter((photo) => {
-  const matchesSearch =
-    photo.description
-      ?.toLowerCase()
-      .includes(search.toLowerCase()) ||
-    photo.users.username
-      .toLowerCase()
-      .includes(search.toLowerCase());
+const filteredPhotos = useMemo(() => {
+  return photos.filter((photo) => {
+    const matchesSearch =
+      photo.description
+        ?.toLowerCase()
+        .includes(search.toLowerCase()) ||
+      photo.users.username
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
-  const matchesCategory =
-    selectedCategory === "All" ||
-    photo.categories?.name === selectedCategory;
+    const matchesCategory =
+      selectedCategory === "All" ||
+      photo.categories?.name === selectedCategory;
 
-  return matchesSearch && matchesCategory;
-});
+    return matchesSearch && matchesCategory;
+  });
+}, [photos, search, selectedCategory]);
 
 if (loading) {
   return (
@@ -95,7 +97,7 @@ if (loading) {
 
       {/* Photos */}
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+<div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5 gap-5 lg:gap-6">
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={i}
@@ -163,7 +165,7 @@ return (
 
       {/* Search */}
 
-      <div className="font-sans mt-5 max-w-2xl">
+<div className="font-sans mt-6 w-full">
         <SearchBar
           value={search}
           onChange={(e) =>
@@ -174,7 +176,7 @@ return (
 
       {/* Categories */}
 
-      <div className="font-sans mt-4">
+      <div className="font-sans mt-5">
         <CategoryChips
           categories={categories}
           selected={selectedCategory}
@@ -184,7 +186,7 @@ return (
 
       {/* Photos */}
 
-<div className="mt-5">
+<div className="mt-7">
   {filteredPhotos.length === 0 ? (
     <EmptyState
       title="No photos found"

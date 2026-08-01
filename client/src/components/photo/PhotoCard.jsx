@@ -1,134 +1,3 @@
-/*
-import { useEffect, useState } from 'react';
-import { Heart, MessageCircle, Leaf, Calendar } from 'lucide-react';
-import Avatar from '../common/Avatar';
-import { likePhoto, unlikePhoto, checkUserLiked } from '../../api/likes.api';
-import { motion } from "framer-motion";
-
-const currentUser.id = 'housses_id';
-
-function PhotoCard({ photo, onClick }) {
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(photo._count.likes);
-
-  useEffect(() => {
-    checkUserLiked(currentUser.id, photo.id)
-      .then((response) => setLiked(response.data.liked))
-      .catch((error) => console.log(error));
-  }, [photo.id]);
-
-  const handleToggleLike = (e) => {
-    e.stopPropagation();
-
-    if (liked) {
-      unlikePhoto({ user_id: currentUser.id, photo_id: photo.id })
-        .then(() => {
-          setLiked(false);
-          setLikeCount((count) => count - 1);
-        })
-        .catch((error) => console.log(error));
-    } else {
-      likePhoto({ user_id: currentUser.id, photo_id: photo.id })
-        .then(() => {
-          setLiked(true);
-          setLikeCount((count) => count + 1);
-        })
-        .catch((error) => console.log(error));
-    }
-  };
-
-  const handleCommentClick = (e) => {
-    e.stopPropagation();
-    onClick(photo.id);
-  };
-
-  return (
-    <div className="
-bg-white
-rounded-2xl
-overflow-hidden
-shadow-sm
-border border-line
-flex flex-col
-h-full
-"
-      onClick={() => onClick(photo.id)}
-      className="cursor-pointer rounded-2xl bg-white p-3 hover:shadow-lg transition-shadow"
-    >
-      <img
-        src={photo.img_url}
-        alt={photo.description || 'photo'}
-        className="w-full h-72 object-cover rounded-2xl"
-      />
-
-      <div className="flex items-center justify-between mt-3 px-1">
-        <div className="flex items-center gap-2">
-          <Avatar url={photo.users.avatar_url} username={photo.users.username} size="w-9 h-9" />
-          <p className="font-semibold text-ink">{photo.users.username}</p>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <motion.button
-    whileTap={{ scale: 0.85 }}
-    whileHover={{ scale: 1.08 }}
-    onClick={handleToggleLike}
-    className="flex items-center gap-1"
->
-            <motion.div
-    animate={
-        liked
-            ? {
-                  scale: [1, 1.35, 1],
-              }
-            : {
-                  scale: 1,
-              }
-    }
-    transition={{
-        duration: 0.25,
-    }}
->
-    <Heart
-        size={18}
-        className={
-            liked
-                ? "fill-red-500 text-red-500"
-                : "text-primary"
-        }
-    />
-</motion.div>
-            <span className="text-sm text-ink">{likeCount}</span>
-          </motion.button>
-
-          <button onClick={handleCommentClick} className="flex items-center gap-1">
-            <MessageCircle size={18} className="text-primary" />
-            <span className="text-sm text-ink">{photo._count.comments}</span>
-          </button>
-        </div>
-      </div>
-
-      {photo.description && (
-        <p className="mt-2 text-muted text-sm line-clamp-4">{photo.description}</p>
-      )}
-
-      <div className="mt-auto flex items-center justify-between pt-4">
-        <span className="flex items-center gap-1.5 bg-primary-light/60 backdrop-blur-sm text-primary-dark px-3 py-1 rounded-full text-xs font-medium">
-          <Leaf size={14} />
-          {photo.categories?.name || 'Uncategorized'}
-        </span>
-
-        <span className="flex items-center gap-1 text-muted/80 text-xs">
-          <Calendar size={14} />
-          {new Date(photo.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-export default PhotoCard;
-*/
-
 import { useEffect, useState } from "react";
 import { Heart, MessageCircle, Leaf, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
@@ -141,8 +10,6 @@ import {
   checkUserLiked,
 } from "../../api/likes.api";
 
-//const currentUser.id = "housses_id";
-
 function PhotoCard({ photo, onClick }) {
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(photo._count.likes);
@@ -150,9 +17,10 @@ function PhotoCard({ photo, onClick }) {
 
   useEffect(() => {
     if (!currentUser) return;
+
     checkUserLiked(photo.id)
       .then((response) => setLiked(response.data.liked))
-      .catch((error) => console.log(error));
+      .catch(console.log);
   }, [photo.id, currentUser]);
 
   const handleToggleLike = (e) => {
@@ -167,7 +35,7 @@ function PhotoCard({ photo, onClick }) {
           setLiked(false);
           setLikeCount((count) => count - 1);
         })
-        .catch((error) => console.log(error));
+        .catch(console.log);
     } else {
       likePhoto({
         user_id: currentUser.id,
@@ -177,7 +45,7 @@ function PhotoCard({ photo, onClick }) {
           setLiked(true);
           setLikeCount((count) => count + 1);
         })
-        .catch((error) => console.log(error));
+        .catch(console.log);
     }
   };
 
@@ -216,12 +84,12 @@ function PhotoCard({ photo, onClick }) {
           transition={{ duration: 0.35 }}
           src={photo.img_url}
           alt={photo.description || "photo"}
+          loading="lazy"
           className="
             w-full
-            h-72
             aspect-square
-            rounded-2xl
             object-cover
+            rounded-2xl
           "
         />
       </div>
@@ -232,9 +100,10 @@ function PhotoCard({ photo, onClick }) {
 
         {/* Header */}
 
-        <div className="flex items-center justify-between mt-4 px-1">
+        <div className="flex items-center justify-between mt-4">
 
           <div className="flex items-center gap-3 min-w-0">
+
             <Avatar
               url={photo.users.avatar_url}
               username={photo.users.username}
@@ -244,38 +113,34 @@ function PhotoCard({ photo, onClick }) {
             <p className="font-semibold text-ink truncate">
               {photo.users.username}
             </p>
+
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4 shrink-0">
 
             <motion.button
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.85 }}
               onClick={handleToggleLike}
-              className="
-                flex
-                items-center
-                gap-1.5
-                text-ink
-              "
+              className="flex items-center gap-1.5 text-ink"
             >
-<motion.div
-  animate={
-    liked
-      ? {
-          scale: [1, 1.18, 1],
-          rotate: [0, -8, 8, 0],
-        }
-      : {
-          scale: 1,
-          rotate: 0,
-        }
-  }
-  transition={{
-    duration: 0.35,
-    ease: "easeOut",
-  }}
->
+              <motion.div
+                animate={
+                  liked
+                    ? {
+                        scale: [1, 1.18, 1],
+                        rotate: [0, -8, 8, 0],
+                      }
+                    : {
+                        scale: 1,
+                        rotate: 0,
+                      }
+                }
+                transition={{
+                  duration: 0.35,
+                  ease: "easeOut",
+                }}
+              >
                 <Heart
                   size={18}
                   className={
@@ -286,25 +151,20 @@ function PhotoCard({ photo, onClick }) {
                 />
               </motion.div>
 
-<span
-  className={`text-sm font-medium transition-colors ${
-    liked ? "text-primary" : "text-ink"
-  }`}
->
-  {likeCount}
-</span>
+              <span
+                className={`text-sm font-medium ${
+                  liked ? "text-primary" : "text-ink"
+                }`}
+              >
+                {likeCount}
+              </span>
             </motion.button>
 
             <motion.button
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.9 }}
               onClick={handleCommentClick}
-              className="
-                flex
-                items-center
-                gap-1.5
-                text-ink
-              "
+              className="flex items-center gap-1.5 text-ink"
             >
               <MessageCircle
                 size={18}
@@ -343,7 +203,7 @@ function PhotoCard({ photo, onClick }) {
 
         {/* Bottom */}
 
-        <div className="mt-auto flex items-center justify-between pt-5">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
 
           <span
             className="
@@ -357,6 +217,7 @@ function PhotoCard({ photo, onClick }) {
               rounded-full
               text-xs
               font-medium
+              truncate
             "
           >
             <Leaf size={13} />
@@ -371,6 +232,7 @@ function PhotoCard({ photo, onClick }) {
               gap-1.5
               text-xs
               text-muted
+              shrink-0
             "
           >
             <Calendar size={13} />

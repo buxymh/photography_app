@@ -150,7 +150,7 @@ if (!photo) {
 export const updateComment = async (req, res) => {
   try {
     const { id } = req.validatedParams;
-    const { content } = req.validateBody;
+    const { content } = req.validatedBody;
 
     const comment = await prisma.comments.findUnique({
       where: {
@@ -191,7 +191,7 @@ export const updateComment = async (req, res) => {
 
 export const deleteComment = async (req, res) => {
   try {
-    const { id } = req.validateParams;
+    const { id } = req.validatedParams;
 
     const comment = await prisma.comments.findUnique({
       where: {

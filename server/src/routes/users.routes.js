@@ -30,7 +30,7 @@ const router = Router();
 
 router.get("/", getAllUsers);
 
-router.get("/:id", getUserById);
+router.get("/:id", optionalAuth, getUserById);
 
 router.patch(
   "/:id",

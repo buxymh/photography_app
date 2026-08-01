@@ -1,3 +1,4 @@
+/*
 import jwt from "jsonwebtoken";
 
 export function authenticateToken(req, res, next) {
@@ -27,6 +28,44 @@ export function authenticateToken(req, res, next) {
     next();
   } catch (error) {
     console.log(error);
+    return res.status(401).json({
+      error: "Invalid or expired token",
+    });
+  }
+}
+*/
+
+import jwt from "jsonwebtoken";
+import { verifyAccessToken } from "../utils/jwt.js";
+
+export function authenticateToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).json({
+      error: "Access token required",
+    });
+  }
+
+  if (!authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({
+      error: "Invalid access token",
+    });
+  }
+
+  const token = authHeader.slice(7);
+
+  try {
+    const decoded = verifyAccessToken(token);
+
+    req.user = {
+      id: decoded.id,
+      username: decoded.username,
+      email: decoded.email,
+    };
+
+    next();
+  } catch {
     return res.status(401).json({
       error: "Invalid or expired token",
     });

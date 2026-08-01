@@ -4,6 +4,7 @@ import Avatar from "../common/Avatar";
 
 function AlbumHeader({
   album,
+  isMember,
   onOpenMenu,
   onOpenProfile,
 }) {
@@ -77,7 +78,7 @@ function AlbumHeader({
             </span>
           </div>
         </div>
-
+      {isMember && (
         <button
           onClick={onOpenMenu}
           className="
@@ -100,6 +101,7 @@ function AlbumHeader({
         >
           ⋮
         </button>
+        )}
       </div>
 
       <div className="flex items-center gap-3">

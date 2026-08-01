@@ -27,32 +27,35 @@ export const getAllUsers = async (req, res) => {
 export const getUserById = async (req, res) => {
     try{
         const {id} = req.params;   // const id = req.params.id;
-        const user = await prisma.users.findUnique({
-    where: { id },
+        const viewerId = req.user?.id;
+        const isOwner = viewerId === id;
 
+const user = await prisma.users.findUnique({
+    where: { id },
 select: {
     id: true,
     username: true,
+    display_name: true,
     email: true,
     email_verified: true,
     google_id: true,
-    display_name: true,
     avatar_url: true,
     bio: true,
     city: true,
     country: true,
     joined_at: true,
-
     is_private: true,
-
-    default_category_id: true,
-    default_visibility: true,
-
-    auto_extract_exif: true,
-    show_exif_data: true,
-
-    notify_on_like: true,
-    notify_on_comment: true,
+    ...(isOwner && {
+          email: true,
+          email_verified: true,
+          google_id: true,
+          default_category_id: true,
+          default_visibility: true,
+          auto_extract_exif: true,
+          show_exif_data: true,
+          notify_on_like: true,
+          notify_on_comment: true,
+       }),    
 }
 });
         if (!user) {
@@ -201,46 +204,34 @@ const isOwner = viewerId === id;
     const userProfile = await prisma.users.findUnique({
       where: { id },
 
-      include: {
-        photos: {
-          include: {
-            categories: true,
-            _count: {
-              select: {
-                likes: true,
-                comments: true,
-              },
-            },
-          },
-          orderBy: {
-            created_at: "desc",
-          },
-        },
-
-        albums: {
-  orderBy: {
-    created_at: "desc",
+include: {
+photos: {
+  where: isOwner ? {} : { visibility: "public" },
+  include: {
+    categories: true,
+    _count: { select: { likes: true, comments: true } },
   },
+  orderBy: { created_at: "desc" },
+},
+
+albums: {
+  where: isOwner
+    ? {}
+    : {
+        OR: [
+          { visibility: "public" },
+          { album_members: { some: { user_id: viewerId ?? "" } } },
+        ],
+      },
+  orderBy: { created_at: "desc" },
   include: {
     album_members: {
       include: {
-        users: {
-          select: {
-            id: true,
-            username: true,
-            avatar_url: true,
-          },
-        },
+        users: { select: { id: true, username: true, avatar_url: true } },
       },
     },
     album_photos: {
-      include: {
-        photos: {
-          select: {
-            img_url: true,
-          },
-        },
-      },
+      include: { photos: { select: { img_url: true } } },
     },
   },
 },

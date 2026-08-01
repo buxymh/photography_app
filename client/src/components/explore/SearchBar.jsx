@@ -6,14 +6,16 @@ export default function SearchBar({ value, onChange }) {
       className="
         flex
         items-center
-        gap-4
+        gap-3
         w-full
         bg-card
         border
         border-line
         rounded-full
-        px-5
-        py-3
+        px-4
+        sm:px-5
+        py-2.5
+        sm:py-3
         shadow-sm
         hover:border-primary/25
         focus-within:border-primary
@@ -24,7 +26,7 @@ export default function SearchBar({ value, onChange }) {
     >
       <Search
         size={18}
-        className="text-muted"
+        className="text-muted shrink-0"
       />
 
       <input
@@ -32,21 +34,22 @@ export default function SearchBar({ value, onChange }) {
         onChange={onChange}
         type="text"
         placeholder="Search photos, photographers..."
-          className="
-    search-input      
-    flex-1
-    bg-transparent
-    border-none
-    outline-none
-    ring-0
-    shadow-none
-    appearance-none
-    focus:outline-none
-    focus:ring-0
-    focus:shadow-none
-    text-sm
-    text-ink
-    placeholder:text-muted
+        className="
+          search-input
+          flex-1
+          bg-transparent
+          border-none
+          outline-none
+          ring-0
+          shadow-none
+          appearance-none
+          focus:outline-none
+          focus:ring-0
+          focus:shadow-none
+          text-sm
+          sm:text-[15px]
+          text-ink
+          placeholder:text-muted
         "
       />
     </div>

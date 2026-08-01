@@ -1,104 +1,206 @@
-import { createContext, useContext, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import * as authApi from "../api/auth.api";
-import { useEffect } from "react";
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-    const [user, setUser] = useState(() => {
-  const storedUser = localStorage.getItem("user");
+  const [user, setUser] = useState(() => {
+    const storedUser =
+      localStorage.getItem("user");
 
-  return storedUser
-    ? JSON.parse(storedUser)
-    : null;
-});
-useEffect(() => {
-  if (user) {
-    localStorage.setItem("user", JSON.stringify(user));
-  } else {
-    localStorage.removeItem("user");
-  }
-}, [user]);
-
-const completeLogin = (token, user) => {
-  localStorage.setItem("token", token);
-  localStorage.setItem("user", JSON.stringify(user));
-
-  setUser(user);
-};
-
-const login = async (email, password) => {
-  console.log("=== LOGIN START ===");
-
-  const response = await authApi.login({
-    email,
-    password,
+    return storedUser
+      ? JSON.parse(storedUser)
+      : null;
   });
 
-  console.log("Response:", response.data);
+  const [loadingAuth, setLoadingAuth] =
+    useState(true);
 
-  const { token, user } = response.data;
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem(
+        "user",
+        JSON.stringify(user)
+      );
+    } else {
+      localStorage.removeItem("user");
+    }
+  }, [user]);
 
-  console.log("Token:", token);
-  console.log("User:", user);
-
-  console.log("Before setItem:", localStorage.getItem("token"));
-
-  localStorage.setItem("token", token);
-  localStorage.setItem("user", JSON.stringify(user));
-
-  console.log("After setItem:", localStorage.getItem("token"));
-
-  setUser(user);
-
-  console.log("=== LOGIN END ===");
-
-  return user;
-};
-
-const register = async (data) => {
-  const response = await authApi.register(data);
-
-  return response.data;
-};
-
-const registerWithGoogle = async (credential) => {
-  const response =
-    await authApi.googleRegister(
-      credential
+  const completeLogin = (
+    accessToken,
+    user
+  ) => {
+    localStorage.setItem(
+      "token",
+      accessToken
     );
 
-  const { token, user } = response.data;
+    localStorage.setItem(
+      "user",
+      JSON.stringify(user)
+    );
 
-  completeLogin(token, user);
+    setUser(user);
+  };
 
-  return user;
-};
+  useEffect(() => {
+    async function restore() {
+      try {
 
-const loginWithGoogle = async (credential) => {
-  const response = await authApi.googleLogin(credential);
+  const token = localStorage.getItem("token");
 
-  const { token, user } = response.data;
+  if (!token) {
+    setLoadingAuth(false);
+    return;
+  }
 
-completeLogin(token, user);
+        const response = await authApi.restoreSession();
 
-  return user;
-};
+        const {
+          accessToken,
+          user,
+        } = response.data;
 
-  const logout = () => {
+        completeLogin(
+          accessToken,
+          user
+        );
+      } catch (err) {
+        localStorage.removeItem(
+          "token"
+        );
+        localStorage.removeItem(
+          "user"
+        );
+console.log(err);
+        setUser(null);
+      } finally {
+        setLoadingAuth(false);
+      }
+    }
+
+    restore();
+  }, []);
+
+  const login = async (
+    email,
+    password
+  ) => {
+    const response =
+      await authApi.login({
+        email,
+        password,
+      });
+
+    const {
+      accessToken,
+      user,
+    } = response.data;
+
+    completeLogin(
+      accessToken,
+      user
+    );
+
+    return user;
+  };
+
+  const register = async (data) => {
+    const response =
+      await authApi.register(data);
+
+    return response.data;
+  };
+
+  const registerWithGoogle =
+    async (credential) => {
+      const response =
+        await authApi.googleRegister(
+          credential
+        );
+
+      const {
+        accessToken,
+        user,
+      } = response.data;
+
+      completeLogin(
+        accessToken,
+        user
+      );
+
+      return user;
+    };
+
+  const loginWithGoogle =
+    async (credential) => {
+      const response =
+        await authApi.googleLogin(
+          credential
+        );
+
+      const {
+        accessToken,
+        user,
+      } = response.data;
+
+      completeLogin(
+        accessToken,
+        user
+      );
+
+      return user;
+    };
+
+  const logout = async () => {
+    try {
+      await authApi.logout();
+    } catch (err) {
+      console.error(err);
+    }
+
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
     setUser(null);
   };
 
+  const logoutAll = async () => {
+    try {
+      await authApi.logoutAll();
+    } catch (err) {
+      console.error(err);
+    }
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    setUser(null);
+  };
+
+  if (loadingAuth) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        Loading...
+      </div>
+    );
+  }
+
   return (
     <AuthContext.Provider
       value={{
         user,
+        loadingAuth,
         login,
         register,
         logout,
+        logoutAll,
         completeLogin,
         registerWithGoogle,
         loginWithGoogle,

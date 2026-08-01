@@ -136,8 +136,8 @@ if (error) {
 
 if (!album) return null;
 
-  const isOwner =
-    album.owner_id === user.id;
+const isOwner = album.owner_id === user?.id;
+const isMember = album.album_members.some((m) => m.user_id === user?.id);
 
     const availablePhotos = myPhotos.filter(
   (photo) =>
@@ -281,6 +281,7 @@ toast.success("Album deleted.")
 
           <AlbumHeader
             album={album}
+            isMember={isMember}
   onOpenMenu={() => setShowMenu(true)}
   onOpenProfile={openProfile}
           />

@@ -12,7 +12,7 @@ import {
 } from "../controllers/albums.controller.js";
 
 import { sendInvitations } from "../controllers/albumInvitations.controller.js";
-
+import { optionalAuth } from "../middleware/optionalAuth.middleware.js";
 import { authenticateToken } from "../middleware/auth.middleware.js";
 
 import {
@@ -56,13 +56,14 @@ router.delete(
 
 router.get(
   "/user/:userId",
+  optionalAuth,
   validateParams(userAlbumsSchema),
   getAlbumsByUserId
 );
 
 router.get(
   "/:id",
-  authenticateToken,
+  optionalAuth,
   validateParams(albumIdSchema),
   getAlbumById
 );

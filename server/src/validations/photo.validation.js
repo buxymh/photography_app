@@ -9,7 +9,7 @@ export const userPhotosSchema = z.object({
 });
 
 export const uploadPhotoSchema = z.object({
-  category_id: z.string().uuid(),
+  category_id: z.string().uuid().optional(),
 
   description: z
     .string()
@@ -17,9 +17,7 @@ export const uploadPhotoSchema = z.object({
     .max(1000)
     .optional(),
 
-  visibility: z
-    .enum(["public", "private"])
-    .optional(),
+  visibility: z.enum(["public", "private"]).optional(),
 });
 
 export const updatePhotoSchema = z.object({

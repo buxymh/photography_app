@@ -124,36 +124,36 @@ if (album.owner_id !== req.user.id) {
 export const getAlbumsByUserId = async (req, res) => {
   try {
     const { userId } = req.params;
+    const viewerId = req.user?.id;
+    const isOwner = viewerId === userId;
 
     const userAlbums = await prisma.albums.findMany({
-where: {
-    album_members: {
-        some: {
-            user_id: userId,
+      where: {
+        album_members: {
+          some: { user_id: userId },
         },
-    },
-},
+        ...(isOwner
+          ? {}
+          : {
+              OR: [
+                { visibility: "public" },
+                { album_members: { some: { user_id: viewerId ?? "" } } },
+              ],
+            }),
+      },
       include: {
         album_members: {
           include: {
             users: {
-              select: {
-                id: true,
-                username: true,
-                avatar_url: true,
-              },
+              select: { id: true, username: true, avatar_url: true },
             },
           },
         },
         _count: {
-          select: {
-            album_photos: true,
-          },
+          select: { album_photos: true },
         },
       },
-      orderBy: {
-        created_at: "desc",
-      },
+      orderBy: { created_at: "desc" },
     });
 
     const albums = userAlbums.map((album) => ({
@@ -165,9 +165,7 @@ where: {
     res.json(albums);
   } catch (error) {
     console.log(error);
-    res.status(500).json({
-      error: "error fetching user albums",
-    });
+    res.status(500).json({ error: "error fetching user albums" });
   }
 };
 
@@ -179,49 +177,38 @@ export const getAlbumById = async (req, res) => {
       where: { id },
       include: {
         album_members: {
-          include: {
-            users: true,
-          },
+          include: { users: true },
         },
         album_photos: {
-          include: {
-            photos: true,
-          },
+          include: { photos: true },
         },
       },
     });
 
     if (!album) {
-      return res.status(404).json({
-        error: "Album not found",
-      });
+      return res.status(404).json({ error: "Album not found" });
     }
 
     const viewerId = req.user?.id;
 
     const isMember = viewerId
-      ? album.album_members.some(
-          (member) => member.user_id === viewerId
-        )
+      ? album.album_members.some((member) => member.user_id === viewerId)
       : false;
 
-    if (
-      album.visibility === "private" &&
-      !isMember
-    ) {
+    if (album.visibility === "private" && !isMember) {
       return res.status(403).json({
         error: "You are not allowed to view this album",
       });
     }
 
-    res.json(album);
+    const visiblePhotos = isMember
+      ? album.album_photos
+      : album.album_photos.filter((entry) => entry.photos.visibility === "public");
 
+    res.json({ ...album, album_photos: visiblePhotos });
   } catch (error) {
     console.log(error);
-
-    res.status(500).json({
-      error: "error fetching album",
-    });
+    res.status(500).json({ error: "error fetching album" });
   }
 };
 

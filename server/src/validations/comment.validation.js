@@ -5,7 +5,7 @@ export const photoCommentsSchema = z.object({
 });
 
 export const commentIdSchema = z.object({
-  id: z.number(),
+  id: z.number().int().positive(),
 });
 
 export const createCommentSchema = z.object({

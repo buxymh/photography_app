@@ -23,3 +23,15 @@ export const googleLogin = (credential) =>
   api.post("/auth/google", {
     credential,
   });
+
+export const refresh = () =>
+  api.post("/auth/refresh");
+
+export const logout = () =>
+  api.post("/auth/logout");
+
+export const logoutAll = () =>
+  api.post("/auth/logout-all");
+
+export const restoreSession = () =>
+  api.post("/auth/refresh");

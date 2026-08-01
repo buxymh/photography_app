@@ -285,20 +285,24 @@ useEffect(() => {
 
       {/* Body */}
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
 
         {/* Left */}
 
-        <div
-          className="
-            w-[66%]
-            bg-background
-            flex
-            items-center
-            justify-center
-            p-3
-          "
-        >
+<div
+  className="
+    w-full
+    md:w-[66%]
+    h-[45vh]
+    md:h-auto
+    shrink-0
+    bg-background
+    flex
+    items-center
+    justify-center
+    p-3
+  "
+>
 
           <img
             src={photo.img_url}
@@ -316,16 +320,19 @@ useEffect(() => {
 
         {/* Right */}
 
-        <div
-          className="
-            w-[34%]
-            border-l
-            border-line
-            overflow-y-auto
-            bg-card
-            px-2
-          "
-        >
+<div
+  className="
+    w-full
+    md:w-[34%]
+    border-t
+    md:border-t-0
+    md:border-l
+    border-line
+    overflow-y-auto
+    bg-card
+    px-2
+  "
+>
           <div className="max-w-md mx-auto px-2 py-5 space-y-7">
           {/* Author */}
 
