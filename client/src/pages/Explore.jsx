@@ -202,14 +202,20 @@ return (
 
       {/* Details */}
 
-      {selectedPhotoId && (
-        <PhotoDetail
-          photoId={selectedPhotoId}
-          onClose={() =>
-            setSelectedPhotoId(null)
-          }
-        />
-      )}
+{selectedPhotoId && (
+  <PhotoDetail
+    photoId={selectedPhotoId}
+    onClose={() => setSelectedPhotoId(null)}
+    onDeleted={(deletedId) => {
+      setPhotos((previous) => previous.filter((p) => p.id !== deletedId));
+    }}
+    onUpdated={(id, updatedFields) => {
+      setPhotos((previous) =>
+        previous.map((p) => (p.id === id ? { ...p, ...updatedFields } : p))
+      );
+    }}
+  />
+)}
     </PageContainer>
   );
 }

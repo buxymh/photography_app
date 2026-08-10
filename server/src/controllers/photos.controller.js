@@ -157,7 +157,7 @@ export const uploadPhoto = async (req, res) => {
           iso: exifResult.ISO || null,
           aperture: exifResult.FNumber || null,
           shutter_speed: exifResult.ExposureTime ? `1/${Math.round(1 / exifResult.ExposureTime)}` : null,
-          white_balance: exifResult.white_balance?.toString() || null,
+          white_balance: exifResult.WhiteBalance?.toString() || null,
         },
       });
     }

@@ -16,6 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { GoogleLogin } from "@react-oauth/google";
 import Select from "react-select";
 import { Globe, MapPin } from "lucide-react";
+import eidolensLogo from "../assets/logo/eidolens_green_logo.svg";
 
 export default function Register() {
   const { user, register, registerWithGoogle } = useAuth();
@@ -52,14 +53,12 @@ try {
   country: country || undefined,
   city: city || undefined,
 });
-  console.log(response);
   navigate("/verify-email", {
     replace: true,
     state: {
       email: response.user.email,
     },
   });
-  console.log("Email being passed:", response.user.email);
 } catch (err) {
   setError(err.response?.data?.error || "Unable to create account.");
 } finally {
@@ -396,23 +395,15 @@ const selectStyles = {
 
       {/* Top Header */}
       <header className="relative z-10 flex items-center justify-between px-2 max-w-7xl w-full mx-auto shrink-0">
-<div className="flex items-center gap-3 group cursor-pointer">
-  {/* Logo */}
-  <div className="h-9 w-9 rounded-full border-2 border-ink flex items-center justify-center p-1 transition-transform duration-700 ease-out group-hover:rotate-180 group-hover:scale-105">
-    <div className="h-full w-full rounded-full border border-ink flex items-center justify-center">
-      <div className="h-2 w-2 bg-ink rounded-full transition-transform duration-500 ease-out group-hover:scale-125" />
-    </div>
-  </div>
-
-  <div className="flex flex-col leading-none">
-    <span className="font-display font-bold text-xl tracking-tight text-ink transition-colors duration-300 ease-out group-hover:text-primary">
-      EIDOLENS
-    </span>
-
-    <span className="font-sans text-xs text-muted hidden sm:block">
-      Photos that inspire. · v1.0.0
-    </span>
-  </div>
+<div className="flex items-center gap-1 group cursor-pointer">
+<img
+  src={eidolensLogo}
+  alt="Eidolens"
+  className="w-9 h-9 group-hover:scale-105 transition-transform"
+/>
+            <span className="font-display text-xl font-black tracking-tight text-ink">
+              EIDOLENS<span className="text-primary">.</span>
+            </span>
 </div>
       </header>
 

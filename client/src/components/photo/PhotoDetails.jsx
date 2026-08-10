@@ -7,7 +7,7 @@ import {
   Tag,
   Calendar,
 } from "lucide-react";
-
+import { lenis } from "../../lib/lenis";
 import {
   getPhotoById,
   updatePhoto,
@@ -18,9 +18,9 @@ import {
   getCommentsByPhotoId,
   createComment,
 } from "../../api/comments.api";
-
+import ConfirmDialog from "../common/ConfirmDialog";
 import { getAllCategories } from "../../api/categories.api";
-
+import ImageWithFallback from "./ImageWithFallback";
 import Avatar from "../common/Avatar";
 import LikeButton from "./LikeButton";
 import SelectionChips from '../common/SelectionChips';
@@ -34,6 +34,7 @@ import { useAuth } from "../../context/AuthContext";
 export default function PhotoDetail({
   photoId,
   onClose,
+  onUpdated,
   onDeleted,
 }) {
   const [photo, setPhoto] = useState(null);
@@ -41,7 +42,7 @@ export default function PhotoDetail({
   const [comments, setComments] = useState([]);
 
   const [categories, setCategories] = useState([]);
-
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [newComment, setNewComment] = useState("");
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
@@ -59,6 +60,14 @@ function openProfile(userId) {
   onClose(); // closes the photo modal
   navigate(`/profile/${userId}`);
 }
+
+useEffect(() => {
+  lenis.stop();
+
+  return () => {
+    lenis.start();
+  };
+}, []);
 
 useEffect(() => {
   async function fetchData() {
@@ -125,33 +134,30 @@ useEffect(() => {
     }
   }
 
-  async function handleSaveEdit() {
-    try {
-      const response = await updatePhoto(photoId, {
-        description: editDescription,
-        category_id: editCategoryId || null,
-        visibility,
-      });
+async function handleSaveEdit() {
+  try {
+    const response = await updatePhoto(photoId, {
+      description: editDescription,
+      category_id: editCategoryId || null,
+      visibility,
+    });
 
-      setPhoto((previous) => ({
-        ...previous,
-        ...response.data,
-      }));
+    setPhoto((previous) => ({
+      ...previous,
+      ...response.data,
+    }));
 
-      setIsEditing(false);
-      toast.success("Photo updated.");
-    } catch (error) {
-      console.log(error);
-      toast.error("Something went wrong.");
-    }
+    onUpdated?.(photoId, response.data);
+
+    setIsEditing(false);
+    toast.success("Photo updated.");
+  } catch (error) {
+    console.log(error);
+    toast.error("Something went wrong.");
   }
+}
 
   async function handleDelete() {
-    const confirmed = window.confirm(
-      "Delete this photo permanently?"
-    );
-
-    if (!confirmed) return;
 
     try {
       await deletePhoto(photoId);
@@ -260,7 +266,7 @@ useEffect(() => {
             </button>
 
             <button
-              onClick={handleDelete}
+              onClick={() => setShowDeleteConfirm(true)}
               className="
                 flex
                 items-center
@@ -274,7 +280,6 @@ useEffect(() => {
               "
             >
               <Trash2 size={16} />
-
               Delete
             </button>
 
@@ -304,17 +309,11 @@ useEffect(() => {
   "
 >
 
-          <img
-            src={photo.img_url}
-            alt={photo.description}
-            className="
-              max-w-full
-              max-h-full
-              object-contain
-              rounded-xl
-              select-none
-            "
-          />
+<ImageWithFallback
+  src={photo.img_url}
+  alt={photo.description}
+  className="max-w-full max-h-full object-contain rounded-xl select-none"
+/>
 
         </div>
 
@@ -329,6 +328,8 @@ useEffect(() => {
     md:border-l
     border-line
     overflow-y-auto
+    overflow-x-hidden
+    overscroll-contain
     bg-card
     px-2
   "
@@ -481,7 +482,7 @@ useEffect(() => {
 
   ) : (
 
-    <p className="text-ink leading-8 text-[15px] italic">
+    <p className="text-ink leading-8 text-[15px] italic break-words">
       {photo.description ||
         "No description provided."}
     </p>
@@ -744,6 +745,17 @@ useEffect(() => {
 </div>
 </div>
 </div>
+<ConfirmDialog
+  open={showDeleteConfirm}
+  title="Delete this photo?"
+  message="This action cannot be undone. The photo will be permanently removed."
+  confirmLabel="Delete"
+  onConfirm={() => {
+    setShowDeleteConfirm(false);
+    handleDelete();
+  }}
+  onCancel={() => setShowDeleteConfirm(false)}
+/>
 </div>
 );
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Heart, MessageCircle, Leaf, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
-
+import ImageWithFallback from "./ImageWithFallback";
 import Avatar from "../common/Avatar";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -78,21 +78,21 @@ function PhotoCard({ photo, onClick }) {
     >
       {/* Photo */}
 
-      <div className="overflow-hidden rounded-2xl">
-        <motion.img
-          whileHover={{ scale: 1.03 }}
-          transition={{ duration: 0.35 }}
-          src={photo.img_url}
-          alt={photo.description || "photo"}
-          loading="lazy"
-          className="
-            w-full
-            aspect-square
-            object-cover
-            rounded-2xl
-          "
-        />
-      </div>
+<div className="overflow-hidden rounded-2xl">
+  <ImageWithFallback
+    whileHover={{ scale: 1.03 }}
+    transition={{ duration: 0.35 }}
+    src={photo.img_url}
+    alt={photo.description || "photo"}
+    className="
+      w-full
+      aspect-square
+      object-cover
+      rounded-2xl
+    "
+  />
+</div>
+
 
       {/* Content */}
 

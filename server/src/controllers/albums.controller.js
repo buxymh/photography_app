@@ -302,97 +302,100 @@ if (userId === req.user.id) {
 };
 
 export const addPhotoToAlbum = async (req, res) => {
-    try{
-        const { album_id, photo_id } = req.body;
-const album = await prisma.albums.findUnique({
-    where: {
-        id: album_id,
-    },
-});
-if (!album) {
-    return res.status(404).json({
-        error: "Album not found",
-    });
-}
-//memebers can also add photos
-if (album.owner_id !== req.user.id) {
-    return res.status(403).json({
-        error: "You are not allowed to modify this album",
-    });
-}
-const photo = await prisma.photos.findUnique({
-    where: {
-        id: photo_id,
-    },
-});
+  try {
+    const { album_id, photo_id } = req.body;
 
-if (!photo) {
-    return res.status(404).json({
-        error: "Photo not found",
+    const album = await prisma.albums.findUnique({
+      where: { id: album_id },
     });
-}
 
-if (photo.user_id !== req.user.id) {
-    return res.status(403).json({
-        error: "You don't own this photo",
-    });
-}
-        const albumPhoto = await prisma.album_photos.create({
-            data: {
-                album_id,
-                photo_id,
-            },
-        });
-        res.status(201).json(albumPhoto);
-    } catch(error) {
-        console.log(error);
-        res.status(500).json({error: 'error adding photo to album'});
+    if (!album) {
+      return res.status(404).json({ error: "Album not found" });
     }
+
+    const membership = await prisma.album_members.findFirst({
+      where: { album_id, user_id: req.user.id },
+    });
+
+    if (!membership) {
+      return res.status(403).json({
+        error: "You are not a member of this album",
+      });
+    }
+
+    const photo = await prisma.photos.findUnique({
+      where: { id: photo_id },
+    });
+
+    if (!photo) {
+      return res.status(404).json({ error: "Photo not found" });
+    }
+
+    if (photo.user_id !== req.user.id) {
+      return res.status(403).json({ error: "You don't own this photo" });
+    }
+
+    const albumPhoto = await prisma.album_photos.create({
+      data: { album_id, photo_id },
+    });
+
+    if (!album.cover_url) {
+      await prisma.albums.update({
+        where: { id: album_id },
+        data: { cover_url: photo.img_url },
+      });
+    }
+
+    res.status(201).json(albumPhoto);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "error adding photo to album" });
+  }
 };
 
 export const removePhotoFromAlbum = async (req, res) => {
-    try{
-        const { album_id, photo_id } = req.body;
-const album = await prisma.albums.findUnique({
-    where: {
-        id: album_id,
-    },
-});
-if (!album) {
-    return res.status(404).json({
-        error: "Album not found",
-    });
-}
-if (album.owner_id !== req.user.id) {
-    return res.status(403).json({
-        error: "You are not allowed to modify this album",
-    });
-}
-const photo = await prisma.photos.findUnique({
-    where: {
-        id: photo_id,
-    },
-});
+  try {
+    const { album_id, photo_id } = req.body;
 
-if (!photo) {
-    return res.status(404).json({
-        error: "Photo not found",
+    const album = await prisma.albums.findUnique({
+      where: { id: album_id },
     });
-}
 
-if (photo.user_id !== req.user.id) {
-    return res.status(403).json({
-        error: "You don't own this photo",
-    });
-}
-        await prisma.album_photos.delete({
-            where: {
-                album_id_photo_id: { album_id, photo_id },
-            },
-        });
-        res.status(204).json({ message: 'photo deleted from the album' });
-    } catch(error) {
-        console.log(error);
-        res.status(500).json({error: 'error removing photo from album'});
+    if (!album) {
+      return res.status(404).json({ error: "Album not found" });
     }
+
+    const membership = await prisma.album_members.findFirst({
+      where: { album_id, user_id: req.user.id },
+    });
+
+    if (!membership) {
+      return res.status(403).json({
+        error: "You are not a member of this album",
+      });
+    }
+
+    const photo = await prisma.photos.findUnique({
+      where: { id: photo_id },
+    });
+
+    if (!photo) {
+      return res.status(404).json({ error: "Photo not found" });
+    }
+
+    if (photo.user_id !== req.user.id) {
+      return res.status(403).json({
+        error: "You can only remove photos you added yourself",
+      });
+    }
+
+    await prisma.album_photos.delete({
+      where: { album_id_photo_id: { album_id, photo_id } },
+    });
+
+    res.status(204).send();
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "error removing photo from album" });
+  }
 };

@@ -36,9 +36,6 @@ select: {
     id: true,
     username: true,
     display_name: true,
-    email: true,
-    email_verified: true,
-    google_id: true,
     avatar_url: true,
     bio: true,
     city: true,
@@ -106,7 +103,7 @@ if (!existingUser) {
   });
 }
         const { display_name, bio, city, country, is_private, default_category_id, default_visibility, auto_extract_exif, show_exif_data, notify_on_like, notify_on_comment} = req.body;
-console.log(req.body);
+
         const updatedUser = await prisma.users.update({
             where: {id},
             /*

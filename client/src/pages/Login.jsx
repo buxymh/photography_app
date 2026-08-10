@@ -11,6 +11,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { GoogleLogin } from "@react-oauth/google";
 import { AnimatePresence, motion } from "framer-motion";
+import eidolensLogo from "../assets/logo/eidolens_green_logo.svg";
 
 export default function Login() {
   const { user, login, loginWithGoogle } = useAuth();
@@ -122,23 +123,15 @@ export default function Login() {
 
       {/* Top Header */}
       <header className="relative z-10 flex items-center justify-between px-2 max-w-7xl w-full mx-auto shrink-0">
-<div className="flex items-center gap-3 group cursor-pointer">
-  {/* Logo */}
-  <div className="h-9 w-9 rounded-full border-2 border-ink flex items-center justify-center p-1 transition-transform duration-700 ease-out group-hover:rotate-180 group-hover:scale-105">
-    <div className="h-full w-full rounded-full border border-ink flex items-center justify-center">
-      <div className="h-2 w-2 bg-ink rounded-full transition-transform duration-500 ease-out group-hover:scale-125" />
-    </div>
-  </div>
-
-  <div className="flex flex-col leading-none">
-    <span className="font-display font-bold text-xl tracking-tight text-ink transition-colors duration-300 ease-out group-hover:text-primary">
-      EIDOLENS
-    </span>
-
-    <span className="font-sans text-xs text-muted hidden sm:block">
-      Photos that inspire. · v1.0.0
-    </span>
-  </div>
+<div className="flex items-center gap-1 group cursor-pointer">
+<img
+  src={eidolensLogo}
+  alt="Eidolens"
+  className="w-9 h-9 group-hover:scale-105 transition-transform"
+/>
+            <span className="font-display text-xl font-black tracking-tight text-ink">
+              EIDOLENS<span className="text-primary">.</span>
+            </span>
 </div>
 
 
@@ -372,8 +365,8 @@ onChange={(e) => {
     <div className="animate-float-slow relative bg-white dark:bg-card p-3.5 pb-12 rounded-lg shadow-xl border border-line/60 max-w-[350px] w-full cursor-pointer transition-all duration-700 ease-out hover:scale-105 hover:rotate-0 hover:shadow-2xl hover:z-20 group">
       <div className="overflow-hidden rounded-sm aspect-[4/3] bg-surface relative">
         <img
-          src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80"
-          alt="Scenic coastal road"
+          src="images/pink_sky_loginbig.jpg"
+          alt="pink sky"
           className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
         />
         {/* Subtle shine overlay effect */}
@@ -387,8 +380,8 @@ onChange={(e) => {
       <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-12 h-3.5 bg-primary/30 backdrop-blur-sm transform -rotate-3 transition-transform duration-500 ease-out group-hover:rotate-0" />
       <div className="overflow-hidden rounded-sm aspect-square bg-surface">
         <img
-          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80"
-          alt="Photographer taking photo"
+          src="images/river_loginsmall.jpg"
+          alt="river"
           className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
         />
       </div>

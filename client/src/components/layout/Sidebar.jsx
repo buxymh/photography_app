@@ -1,5 +1,4 @@
 import {
-  Camera,
   Compass,
   User,
   Bell,
@@ -9,7 +8,7 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-
+import eidolensLogo from "../../assets/logo/eidolens_green_logo.svg";
 import Avatar from "../common/Avatar";
 
 export default function Sidebar() {
@@ -65,53 +64,42 @@ export default function Sidebar() {
           shadow-lg
           flex-col
           items-center
-          py-6
+          py-4.5
           z-50
         "
       >
-        {/* Logo */}
+{/* Logo */}
 
-        <div className="flex flex-col items-center mb-10">
-          <div
-            className="
-              relative
-              w-14
-              h-14
-              rounded-full
-              flex
-              items-center
-              justify-center
-            "
-          >
-            <span
-              className="
-                absolute
-                left-0
-                w-1
-                h-8
-                rounded-full
-                bg-primary
-              "
-            />
+<div className="flex flex-col items-center mb-8">
+  <div
+    className="
+      relative
+      w-11
+      h-11
+      flex
+      items-center
+      justify-center
+    "
+  >
+    <img
+      src={eidolensLogo}
+      alt="Eidolens"
+      className="w-20 h-20"
+    />
+  </div>
 
-            <Camera
-              size={24}
-              className="text-primary"
-            />
-          </div>
-
-          <span
-            className="
-              mt-2
-              text-[11px]
-              tracking-[0.18em]
-              font-semibold
-              text-muted
-            "
-          >
-            EIDOLENS
-          </span>
-        </div>
+  <span
+    className="
+      mt-2
+      text-[11px]
+      tracking-[0.18em]
+      font-semibold
+      text-muted
+    "
+  >
+    EIDOLENS
+  </span>
+</div>
 
         {/* Navigation */}
 

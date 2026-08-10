@@ -12,6 +12,7 @@ import albumInvitationRoutes from "./routes/albumInvitations.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import { apiLimiter } from "./middleware/rateLimit.middleware.js";
 import cookieParser from "cookie-parser";
+import { errorMiddleware } from "./middleware/error.middleware.js";
 
 const app = express();
 
@@ -35,5 +36,7 @@ app.use('/notifications', notificationsRouter);
 app.use('/reports', reportsRouter);
 app.use('/album-invitations', albumInvitationRoutes);
 app.use('/auth', authRouter);
+
+app.use(errorMiddleware);
 
 export default app;

@@ -1,50 +1,44 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, LogOut } from "lucide-react";
+import toast from "react-hot-toast";
 import { useAuth } from "../../../context/AuthContext";
 import { deactivateUser } from "../../../api/users.api";
 import { useNavigate } from "react-router-dom";
 import SettingSection from "../SettingSection";
 import SettingInput from "../../common/SettingInput";
 import SettingButton from "../../common/SettingButton";
+import ConfirmDialog from "../../common/ConfirmDialog";
 
 export default function DangerZoneSection({ user }) {
-  const [showDeleteConfirmation, setShowDeleteConfirmation] =
-    useState(false);
-
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [showFinalConfirm, setShowFinalConfirm] = useState(false);
   const [username, setUsername] = useState("");
-const { logout } = useAuth();
-
-const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+
+  const { logout } = useAuth();
+  const navigate = useNavigate();
 
   const isValid = username.trim() === user.username;
 
-const handleLogout = () => {
-  logout();
-  navigate("/login", { replace: true });
-};
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
 
   async function handleDeleteAccount() {
-    const confirmed = window.confirm(
-      "Are you sure you want to deactivate your account?\n\nThis action will hide your profile and photos."
-    );
-
-    if (!confirmed) return;
-
     try {
       setLoading(true);
 
-await deactivateUser(user.id);
+      await deactivateUser(user.id);
 
-alert("Your account has been deactivated.");
+      toast.success("Your account has been deactivated.");
 
-logout();
-
-navigate("/login", { replace: true });
+      logout();
+      navigate("/login", { replace: true });
     } catch (error) {
       console.log(error);
-      alert("Failed to deactivate your account.");
+      toast.error("Failed to deactivate your account.");
     } finally {
       setLoading(false);
     }
@@ -197,7 +191,7 @@ navigate("/login", { replace: true });
                     </SettingButton>
 
                     <SettingButton
-                      onClick={handleDeleteAccount}
+                      onClick={() => setShowFinalConfirm(true)}
                       disabled={!isValid || loading}
                       className="
                         bg-red-600
@@ -224,6 +218,18 @@ navigate("/login", { replace: true });
         </div>
 
       </div>
+
+      <ConfirmDialog
+        open={showFinalConfirm}
+        title="Deactivate your account?"
+        message="Your profile and photos will be hidden immediately. Your account will be permanently deleted after 30 days unless you log back in."
+        confirmLabel="Deactivate"
+        onConfirm={() => {
+          setShowFinalConfirm(false);
+          handleDeleteAccount();
+        }}
+        onCancel={() => setShowFinalConfirm(false)}
+      />
 
     </SettingSection>
   );

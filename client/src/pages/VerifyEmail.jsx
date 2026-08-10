@@ -3,6 +3,7 @@ import { useState } from "react";
 import { verifyEmail, resendVerificationCode } from "../api/auth.api";
 import { useAuth } from "../context/AuthContext";
 import toast from "react-hot-toast";
+import eidolensLogo from "../assets/logo/eidolens_green_logo.svg";
 
 export default function VerifyEmail() {
   //const navigate = useNavigate();
@@ -23,12 +24,8 @@ const [countdown, setCountdown] = useState(0);
 
     setLoading(true);
     setError("");
-console.log("Email:", email);
-console.log("Code:", code);
     try {
       const response = await verifyEmail(email, code);
-
-      console.log(response.data);
 
 localStorage.setItem("token", response.data.token);
 localStorage.setItem(
@@ -125,21 +122,11 @@ return (
       "
     >
 
-      {/* Logo */}
+{/* Logo */}
 
-      <div className="flex justify-center mb-6">
-
-        <div className="h-12 w-12 rounded-full border-2 border-ink flex items-center justify-center">
-
-          <div className="h-7 w-7 rounded-full border border-ink flex items-center justify-center">
-
-            <div className="h-2 w-2 rounded-full bg-ink" />
-
-          </div>
-
-        </div>
-
-      </div>
+<div className="flex justify-center mb-6">
+  <img src={eidolensLogo} alt="Eidolens" className="h-14 w-14" />
+</div>
 
       <h1 className="text-3xl font-bold text-center">
         Verify your email

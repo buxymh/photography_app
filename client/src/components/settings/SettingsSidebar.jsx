@@ -15,9 +15,7 @@ export default function SettingsSidebar({
 }) {
 
   function scrollToSection(id) {
-      console.log("clicked:", id);
     setActiveSection(id);
-    console.log(activeSection);
     document.getElementById(id)?.scrollIntoView({
       behavior: "smooth",
       block: "start",

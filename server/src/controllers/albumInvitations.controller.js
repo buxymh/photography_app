@@ -3,78 +3,54 @@ import prisma from "../lib/prisma.js";
 export const sendInvitations = async (req, res) => {
   try {
     const { id } = req.params;
-const album = await prisma.albums.findUnique({
-  where: {
-    id,
-  },
-});
-
-if (!album) {
-  return res.status(404).json({
-    error: "Album not found",
-  });
-}
-
-if (album.owner_id !== sender_id) {
-  return res.status(403).json({
-    error: "You are not allowed to invite members to this album",
-  });
-}
-    const { receivers } = req.body;
     const sender_id = req.user.id;
 
-    for (const receiver_id of receivers) {
+    const album = await prisma.albums.findUnique({ where: { id } });
 
-      const existingInvitation =
-  await prisma.album_invitations.findFirst({
-    where: {
-      album_id: id,
-      receiver_id,
-    },
-  });
-
-if (existingInvitation) {
-  console.log(
-    `Invitation already exists for ${receiver_id}`
-  );
-  continue;
-}
-
-      const invitation = await prisma.album_invitations.create({
-        data: {
-          album_id: id,
-          sender_id,
-          receiver_id,
-        },
-      });
-console.log({
-  sender_id,
-  receiver_id,
-  type: "album_invite",
-  is_read: false,
-  album_invitation_id: invitation.id,
-});
-
-      const notification = await prisma.notifications.create({
-  data: {
-    receiver_id,
-    sender_id,
-    type: "album_invite",
-    is_read: false,
-    album_invitation_id: invitation.id,
-  },
-});
+    if (!album) {
+      return res.status(404).json({ error: "Album not found" });
     }
 
-    res.json({
-      message: "Invitations sent",
-    });
+    if (album.owner_id !== sender_id) {
+      return res.status(403).json({
+        error: "You are not allowed to invite members to this album",
+      });
+    }
+
+    const { receivers } = req.body;
+
+    for (const receiver_id of receivers) {
+      const alreadyMember = await prisma.album_members.findFirst({
+        where: { album_id: id, user_id: receiver_id },
+      });
+
+      if (alreadyMember) continue;
+
+      const existingInvitation = await prisma.album_invitations.findFirst({
+        where: { album_id: id, receiver_id },
+      });
+
+      if (existingInvitation) continue;
+
+      const invitation = await prisma.album_invitations.create({
+        data: { album_id: id, sender_id, receiver_id },
+      });
+
+      await prisma.notifications.create({
+        data: {
+          receiver_id,
+          sender_id,
+          type: "album_invite",
+          is_read: false,
+          album_invitation_id: invitation.id,
+        },
+      });
+    }
+
+    res.json({ message: "Invitations sent" });
   } catch (error) {
     console.error(error);
-
-    res.status(500).json({
-      error: "Error sending invitations",
-    });
+    res.status(500).json({ error: "Error sending invitations" });
   }
 };
 

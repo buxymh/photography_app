@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
-
+import { getAlbumsByUserId } from "../api/albums.api";
 import { getUserProfile, getAllUsers } from "../api/users.api";
 import { getLikedPhotosByUserId } from "../api/likes.api";
 
@@ -27,7 +27,7 @@ function Profile() {
   const { user: currentUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const isOwnProfile = currentUser && userId === currentUser.id;
-
+  const [albums, setAlbums] = useState([]);
   const [users, setUsers] = useState([]);
   const [profile, setProfile] = useState(null);
 
@@ -97,6 +97,14 @@ function handleRetry() {
   setProfileNotFound(false);
     loadProfile();
   }, [loadProfile]);
+
+useEffect(() => {
+  if (activeTab !== "albums") return;
+
+  getAlbumsByUserId(userId)
+    .then((response) => setAlbums(response.data))
+    .catch(console.error);
+}, [activeTab, userId]);
 
   useEffect(() => {
     if (activeTab !== "favorites") return;
@@ -321,7 +329,7 @@ if (
         <ProfileContent
           activeTab={activeTab}
           photos={photosWithUser}
-          albums={profile.albums}
+          albums={albums}
           favorites={favoritePhotos}
           selectedPhoto={setSelectedPhotoId}
           selectedAlbum={setSelectedAlbumId}
@@ -333,30 +341,47 @@ if (
         />
       </div>
 
-      {selectedPhotoId && (
-        <PhotoDetail
-          photoId={selectedPhotoId}
-          onClose={() => setSelectedPhotoId(null)}
-        />
-      )}
+{selectedPhotoId && (
+  <PhotoDetail
+    photoId={selectedPhotoId}
+    onClose={() => setSelectedPhotoId(null)}
+    onDeleted={(deletedId) => {
+      setProfile((previous) => ({
+        ...previous,
+        photos: previous.photos.filter((p) => p.id !== deletedId),
+      }));
+    }}
+    onUpdated={(id, updatedFields) => {
+      setProfile((previous) => ({
+        ...previous,
+        photos: previous.photos.map((p) =>
+          p.id === id ? { ...p, ...updatedFields } : p
+        ),
+      }));
+    }}
+  />
+)}
 
-      {selectedAlbumId && (
-        <AlbumDetail
-          albumId={selectedAlbumId}
-          onClose={() => setSelectedAlbumId(null)}
-          onDeleted={() => {
-            loadProfile();
-          }}
-        />
-      )}
+{selectedAlbumId && (
+  <AlbumDetail
+    albumId={selectedAlbumId}
+    onClose={() => setSelectedAlbumId(null)}
+    onDeleted={() => {
+      getAlbumsByUserId(userId).then((response) => setAlbums(response.data));
+    }}
+    onAlbumUpdated={() => {
+      getAlbumsByUserId(userId).then((response) => setAlbums(response.data));
+    }}
+  />
+)}
 
-      <CreateAlbumModal
+<CreateAlbumModal
   open={showCreateAlbum}
   onClose={() => setShowCreateAlbum(false)}
   users={users}
   ownerId={currentUser?.id}
   onCreated={() => {
-    loadProfile();
+    getAlbumsByUserId(userId).then((response) => setAlbums(response.data));
   }}
 />
     </PageContainer>

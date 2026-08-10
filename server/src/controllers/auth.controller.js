@@ -57,7 +57,15 @@ const normalizedCountry = country || null;
       });
     }
 
+if (!date_of_birth) {
+  return res.status(400).json({ error: "Date of birth is required." });
+}
+
 const birthDate = new Date(date_of_birth);
+
+if (isNaN(birthDate.getTime())) {
+  return res.status(400).json({ error: "Invalid date of birth." });
+}
 
 const today = new Date();
 
@@ -167,7 +175,6 @@ export const googleRegister = async (req, res) => {
     const display_name = payload.name;
     const avatar_url = payload.picture;
 
-    console.log(payload);
 
 // Check if email already exists
 const existingUser = await prisma.users.findUnique({
@@ -214,7 +221,7 @@ const newUser = await prisma.users.create({
 });
 
 // Generate JWT
-const { accessToken, refreshToken } = await createSession(user, req);
+const { accessToken, refreshToken } = await createSession(newUser, req);
 
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
@@ -226,7 +233,7 @@ res.cookie("refreshToken", refreshToken, {
 
 return res.json({
   accessToken,
-  user: { id: user.id, username: user.username, email: user.email, avatar_url: user.avatar_url },
+  user: { id: newUser.id, username: newUser.username, email: newUser.email, avatar_url: newUser.avatar_url },
 });
 
   } catch (error) {
@@ -488,7 +495,7 @@ export const forgotPassword = async (req, res) => {
 
     const user = await prisma.users.findUnique({
       where: {
-        email: normalizedEmail,
+        email,
       },
     });
 
@@ -518,15 +525,12 @@ export const forgotPassword = async (req, res) => {
 
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
-      to: normalizedEmail,
-      subject: "Reset your Pixora password",
+      to: email,
+      subject: "Reset your Eidolens password",
       html: `
         <h2>Reset your password</h2>
-
         <p>Your password reset code is:</p>
-
         <h1>${verificationCode}</h1>
-
         <p>This code expires in 10 minutes.</p>
       `,
     });

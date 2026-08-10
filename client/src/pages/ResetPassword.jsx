@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { resetPassword } from "../api/auth.api";
+import eidolensLogo from "../assets/logo/eidolens_green_logo.svg";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -110,21 +111,11 @@ return (
       "
     >
 
-      {/* EIDOLENS Logo */}
+{/* Logo */}
 
-      <div className="flex justify-center mb-6">
-
-        <div className="h-12 w-12 rounded-full border-2 border-ink flex items-center justify-center">
-
-          <div className="h-7 w-7 rounded-full border border-ink flex items-center justify-center">
-
-            <div className="h-2 w-2 rounded-full bg-ink" />
-
-          </div>
-
-        </div>
-
-      </div>
+<div className="flex justify-center mb-6">
+  <img src={eidolensLogo} alt="Eidolens" className="h-14 w-14" />
+</div>
 
       <h1 className="text-3xl font-bold text-center">
         Reset Password

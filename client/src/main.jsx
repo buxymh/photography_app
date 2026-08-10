@@ -5,6 +5,7 @@ import App from './App.jsx'
 import { initializeTheme } from "./components/utils/theme.js";
 import { AuthProvider } from './context/AuthContext.jsx';
 import { GoogleOAuthProvider } from "@react-oauth/google";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 initializeTheme();
 
@@ -14,7 +15,9 @@ createRoot(document.getElementById('root')).render(
 >
   <StrictMode>
     <AuthProvider>
+      <ErrorBoundary>
         <App />
+      </ErrorBoundary>
     </AuthProvider>
   </StrictMode>
   </GoogleOAuthProvider>
