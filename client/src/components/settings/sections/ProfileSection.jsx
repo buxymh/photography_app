@@ -38,7 +38,9 @@ export default function ProfileSection({
 }));
 
 const selectedCountry = countries.find(
-  (country) => country.label === form.country
+  (country) =>
+    country.label.trim().toLowerCase() === form.country?.trim().toLowerCase() ||
+    country.value.trim().toLowerCase() === form.country?.trim().toLowerCase()
 );
 
 const cities = selectedCountry
@@ -117,15 +119,16 @@ async function handleSave() {
     toast.success("Profile updated successfully.", {
       id: loadingToast,
     });
-  } catch (error) {
-    console.error(error);
+} catch (error) {
+  console.error(error);
 
-    toast.error("Failed to update profile.", {
-      id: loadingToast,
-    });
-  } finally {
-    setSaving(false);
-  }
+  toast.error(
+    error.response?.data?.error || "Failed to update profile.",
+    { id: loadingToast }
+  );
+} finally {
+  setSaving(false);
+}
 }
 
 const selectStyles = {
@@ -333,11 +336,13 @@ const selectStyles = {
 
       <Select
         options={countries}
-        value={
-          countries.find(
-            (c) => c.label === form.country
-          ) || null
-        }
+value={
+  countries.find(
+    (c) =>
+      c.label.trim().toLowerCase() === form.country?.trim().toLowerCase() ||
+      c.value.trim().toLowerCase() === form.country?.trim().toLowerCase()
+  ) || null
+}
         onChange={(selected) =>
           setForm((prev) => ({
             ...prev,
@@ -382,11 +387,11 @@ const selectStyles = {
 
       <Select
         options={cities}
-        value={
-          cities.find(
-            (c) => c.value === form.city
-          ) || null
-        }
+value={
+  cities.find(
+    (c) => c.value.trim().toLowerCase() === form.city?.trim().toLowerCase()
+  ) || null
+}
         onChange={(selected) =>
           setForm((prev) => ({
             ...prev,

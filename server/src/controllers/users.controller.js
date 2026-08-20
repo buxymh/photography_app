@@ -102,27 +102,24 @@ if (!existingUser) {
     error: "You are not allowed to modify this account",
   });
 }
-        const { display_name, bio, city, country, is_private, default_category_id, default_visibility, auto_extract_exif, show_exif_data, notify_on_like, notify_on_comment} = req.body;
+        const { username, display_name, bio, city, country, is_private, default_category_id, default_visibility, auto_extract_exif, show_exif_data, notify_on_like, notify_on_comment} = req.body;
+
+    if (username !== undefined && username !== existingUser.username) {
+      const usernameTaken = await prisma.users.findUnique({
+        where: { username },
+      });
+
+      if (usernameTaken) {
+        return res.status(409).json({
+          error: "Username is already taken.",
+        });
+      }
+    }
 
         const updatedUser = await prisma.users.update({
             where: {id},
-            /*
-            data: {
-                display_name,
-                bio,
-                city,
-                country,
-                is_private,
-                default_category_id,
-                default_visibility,
-                auto_extract_exif,
-                show_exif_data,
-                notify_on_like,
-                notify_on_comment,
-                updated_at: new Date(),
-            }
-            */
 data: {
+    ...(username !== undefined && { username }),
     ...(display_name !== undefined && { display_name }),
     ...(bio !== undefined && { bio }),
     ...(city !== undefined && { city }),

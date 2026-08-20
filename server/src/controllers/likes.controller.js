@@ -160,8 +160,7 @@ export const checkUserLiked = async (req, res) => {
 
 export const getLikedPhotosByUserId = async (req, res) => {
   try {
-
-    const userId = req.user.id;
+    const { userId } = req.params;
 
     const likes = await prisma.likes.findMany({
       where: {
@@ -192,7 +191,9 @@ export const getLikedPhotosByUserId = async (req, res) => {
       },
     });
 
-    const likedPhotos = likes.map((like) => like.photos);
+    const likedPhotos = likes
+      .map((like) => like.photos)
+      .filter((photo) => photo && photo.visibility === "public");
 
     res.json(likedPhotos);
   } catch (error) {

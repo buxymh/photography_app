@@ -1,3 +1,7 @@
+import { useEffect, useState } from "react";
+import { getNotificationsByUserId } from "../../api/notifications.api";
+import { NavLink, Link } from "react-router-dom";
+
 import {
   Compass,
   User,
@@ -6,13 +10,25 @@ import {
   Trophy,
   ImagePlus,
 } from "lucide-react";
-import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import eidolensLogo from "../../assets/logo/eidolens_green_logo.svg";
 import Avatar from "../common/Avatar";
 
 export default function Sidebar() {
   const { user: currentUser } = useAuth();
+
+const [unreadCount, setUnreadCount] = useState(0);
+
+useEffect(() => {
+  if (!currentUser) return;
+
+  getNotificationsByUserId(currentUser.id)
+    .then((response) => {
+      const unread = response.data.filter((n) => !n.is_read).length;
+      setUnreadCount(unread);
+    })
+    .catch(console.error);
+}, [currentUser]);
 
   if (!currentUser) return null;
 
@@ -69,7 +85,7 @@ export default function Sidebar() {
         "
       >
 {/* Logo */}
-
+<Link to="/" className="flex flex-col items-center mb-8 cursor-pointer">
 <div className="flex flex-col items-center mb-8">
   <div
     className="
@@ -100,64 +116,88 @@ export default function Sidebar() {
     EIDOLENS
   </span>
 </div>
+</Link>
 
         {/* Navigation */}
 
-        <nav className="flex flex-col gap-3 flex-1">
-          {items.map(({ path, icon: Icon, name }) => (
-            <NavLink
-              key={name}
-              to={path}
-              className={({ isActive }) =>
-                `
-                  group
-                  relative
-                  w-12
-                  h-12
-                  rounded-xl
-                  flex
-                  items-center
-                  justify-center
-                  transition-all
-                  duration-300
-                  ${
-                    isActive
-                      ? "bg-primary-light text-primary ring-1 ring-primary/20 shadow-sm"
-                      : "text-muted hover:bg-surface hover:text-primary hover:scale-105 hover:-translate-y-0.5"
-                  }
-                `
-              }
-            >
-              <Icon size={22} />
+<nav className="flex flex-col gap-3 flex-1">
+  {items.map(({ path, icon: Icon, name }) => (
+    <NavLink
+      key={name}
+      to={path}
+      className={({ isActive }) =>
+        `
+          group
+          relative
+          w-12
+          h-12
+          rounded-xl
+          flex
+          items-center
+          justify-center
+          transition-all
+          duration-300
+          ${
+            isActive
+              ? "bg-primary-light text-primary ring-1 ring-primary/20 shadow-sm"
+              : "text-muted hover:bg-surface hover:text-primary hover:scale-105 hover:-translate-y-0.5"
+          }
+        `
+      }
+    >
+      <Icon size={22} />
 
-              <span
-                className="
-                  absolute
-                  left-[72px]
-                  whitespace-nowrap
-                  rounded-xl
-                  bg-card
-                  text-ink
-                  border
-                  border-line
-                  shadow-lg
-                  text-xs
-                  px-3
-                  py-1.5
-                  opacity-0
-                  translate-x-2
-                  pointer-events-none
-                  transition-all
-                  duration-200
-                  group-hover:opacity-100
-                  group-hover:translate-x-0
-                "
-              >
-                {name}
-              </span>
-            </NavLink>
-          ))}
-        </nav>
+      {name === "Notifications" && unreadCount > 0 && (
+        <span
+          className="
+            absolute
+            top-1.5
+            right-1.5
+            min-w-[16px]
+            h-4
+            px-1
+            rounded-full
+            bg-red-500
+            text-white
+            text-[10px]
+            font-semibold
+            flex
+            items-center
+            justify-center
+          "
+        >
+          {unreadCount > 9 ? "9+" : unreadCount}
+        </span>
+      )}
+
+      <span
+        className="
+          absolute
+          left-[72px]
+          whitespace-nowrap
+          rounded-xl
+          bg-card
+          text-ink
+          border
+          border-line
+          shadow-lg
+          text-xs
+          px-3
+          py-1.5
+          opacity-0
+          translate-x-2
+          pointer-events-none
+          transition-all
+          duration-200
+          group-hover:opacity-100
+          group-hover:translate-x-0
+        "
+      >
+        {name}
+      </span>
+    </NavLink>
+  ))}
+</nav>
 
         {/* Upload */}
 
@@ -236,30 +276,41 @@ export default function Sidebar() {
           z-50
         "
       >
-        {items.map(({ path, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={path}
-            className={({ isActive }) =>
-              `
-                flex
-                items-center
-                justify-center
-                w-11
-                h-11
-                rounded-xl
-                transition-all
-                ${
-                  isActive
-                    ? "bg-primary-light text-primary"
-                    : "text-muted"
-                }
-              `
-            }
-          >
-            <Icon size={22} />
-          </NavLink>
-        ))}
+{items.map(({ path, icon: Icon, name }) => (
+  <NavLink
+    key={path}
+    to={path}
+    className={({ isActive }) =>
+      `
+        relative
+        flex
+        items-center
+        justify-center
+        w-11
+        h-11
+        rounded-xl
+        transition-all
+        ${isActive ? "bg-primary-light text-primary" : "text-muted"}
+      `
+    }
+  >
+    <Icon size={22} />
+
+    {name === "Notifications" && unreadCount > 0 && (
+      <span
+        className="
+          absolute
+          top-1
+          right-1
+          w-2.5
+          h-2.5
+          rounded-full
+          bg-red-500
+        "
+      />
+    )}
+  </NavLink>
+))}
 
         <NavLink
           to={`/profile/${currentUser.id}?tab=upload`}

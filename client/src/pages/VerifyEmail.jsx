@@ -56,7 +56,7 @@ async function handleResend() {
 
   try {
     await resendVerificationCode(email);
-
+    toast.success("A new verification code has been sent.");
     setCountdown(60);
 
     const timer = setInterval(() => {
@@ -65,7 +65,6 @@ async function handleResend() {
           clearInterval(timer);
           return 0;
         }
-toast.success("A new verification code has been sent.");
         return value - 1;
       });
     }, 1000);
@@ -211,6 +210,9 @@ return (
 
   <p className="text-sm text-muted">
     Didn't receive the code?
+  </p>
+  <p className="text-xs text-muted mt-1">
+    verify spam folder first. or
   </p>
 
   <button

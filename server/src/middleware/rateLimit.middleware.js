@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 // General API limiter
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 300, // 300 requests every 15 minutes
+  max: 2000, // 300 requests every 15 minutes
   standardHeaders: true,
   legacyHeaders: false,
 
@@ -14,7 +14,7 @@ export const apiLimiter = rateLimit({
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: 15,
 
   standardHeaders: true,
   legacyHeaders: false,

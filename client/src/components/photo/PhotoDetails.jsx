@@ -142,12 +142,21 @@ async function handleSaveEdit() {
       visibility,
     });
 
+    const selectedCategory = categories.find(
+      (category) => category.id === editCategoryId
+    );
+
+    const updatedPhoto = {
+      ...response.data,
+      categories: selectedCategory || null,
+    };
+
     setPhoto((previous) => ({
       ...previous,
-      ...response.data,
+      ...updatedPhoto,
     }));
 
-    onUpdated?.(photoId, response.data);
+    onUpdated?.(photoId, updatedPhoto);
 
     setIsEditing(false);
     toast.success("Photo updated.");
@@ -178,10 +187,10 @@ async function handleSaveEdit() {
   return <PhotoDetailsSkeleton onClose={onClose} />;
 }
 
+  if (!photo) return null;
+
   const isOwner =
     photo.user_id === currentUser.id;
-
-  if (!photo) return null;
 
   return (
   <div
@@ -590,29 +599,30 @@ async function handleSaveEdit() {
         <span className="font-medium">
           Camera:
         </span>{" "}
-        {photo.exif_data.camera_make}{" "}
-        {photo.exif_data.camera_model}
+        {photo.exif_data.camera_make || photo.exif_data.camera_model
+          ? `${photo.exif_data.camera_make || ""} ${photo.exif_data.camera_model || ""}`.trim()
+          : "Unavailable"}
       </p>
 
       <p>
         <span className="font-medium">
           ISO:
         </span>{" "}
-        {photo.exif_data.iso}
+        {photo.exif_data.iso || "Unavailable"}
       </p>
 
       <p>
         <span className="font-medium">
           Aperture:
         </span>{" "}
-        f/{photo.exif_data.aperture}
+        {photo.exif_data.aperture ? `f/${photo.exif_data.aperture}` : "Unavailable"}
       </p>
 
       <p>
         <span className="font-medium">
           Shutter:
         </span>{" "}
-        {photo.exif_data.shutter_speed}
+        {photo.exif_data.shutter_speed || "Unavailable"}
       </p>
 
     </div>

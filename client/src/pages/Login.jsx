@@ -261,20 +261,30 @@ onChange={(e) => {
               {/* Error Message */}
 <AnimatePresence>
   {error && (
-<motion.div
-  initial={{ opacity: 0, y: -8 }}
-  animate={{
-    opacity: 1,
-    y: [0, -2, 2, -2, 0],
-    x: [0, -4, 4, -3, 3, 0],
-  }}
-  exit={{ opacity: 0 }}
-  transition={{
-    duration: 0.35,
-  }}
-      className="p-2.5 text-[14px] rounded-xl bg-danger/10 border border-danger/20 text-danger"
+    <motion.div
+      initial={{ opacity: 0, y: -8 }}
+      animate={{
+        opacity: 1,
+        y: [0, -2, 2, -2, 0],
+        x: [0, -4, 4, -3, 3, 0],
+      }}
+      exit={{ opacity: 0 }}
+      transition={{
+        duration: 0.35,
+      }}
+      className="p-2.5 text-[14px] rounded-xl bg-danger/10 border border-danger/20 text-danger flex items-center justify-between gap-3"
     >
-      {error}
+      <span>{error}</span>
+
+      {error === "Please verify your email before logging in." && (
+        <Link
+          to="/verify-email"
+          state={{ email }}
+          className="shrink-0 font-semibold underline hover:no-underline"
+        >
+          Verify now
+        </Link>
+      )}
     </motion.div>
   )}
 </AnimatePresence>

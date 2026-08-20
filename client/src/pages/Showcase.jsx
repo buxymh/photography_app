@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, Globe, Mail, BookOpen, Users, Trophy, Compass } from "lucide-react";
 import eidolensLogo from "../assets/logo/eidolens_white_logo.svg";
+import { useEffect, useState } from "react";
 
 const galleryPhotos = [
   { src: "images/falls.jpg" },
@@ -31,28 +32,52 @@ const stagger = {
 
 function WindowGallery({ photos }) {
   const containerRef = useRef(null);
+  const trackRef = useRef(null);
+  const [distance, setDistance] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    function measure() {
+      setIsMobile(window.innerWidth < 640);
+
+      if (trackRef.current) {
+        const trackWidth = trackRef.current.scrollWidth;
+        const viewportWidth = window.innerWidth;
+        setDistance(Math.max(trackWidth - viewportWidth, 0));
+      }
+    }
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [photos]);
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"],
   });
 
-  const x = useTransform(scrollYProgress, [0, 1], ["4vw", "-286vw"]);
+  const x = useTransform(scrollYProgress, [0, 1], [16, -distance]);
 
-  const cols = 4;
-  const rows = 3;
+  const cols = isMobile ? 1 : 4;
+  const rows = isMobile ? 4 : 3;
   const cells = Array.from({ length: cols * rows });
 
   return (
     <div ref={containerRef} style={{ height: "300vh" }} className="relative">
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-ink">
         {/* Moving photo strip behind the window grid */}
-        <motion.div style={{ x }} className="absolute inset-0 flex h-full">
+        <motion.div
+          ref={trackRef}
+          style={{ x }}
+          className="absolute inset-0 flex h-full"
+        >
           {photos.map((photo, i) => (
             <img
               key={i}
               src={photo.src}
               alt=""
-              className="h-full w-[32vw] object-cover shrink-0"
+              className="h-full w-screen sm:w-[32vw] object-cover shrink-0"
             />
           ))}
         </motion.div>
@@ -87,10 +112,27 @@ function WindowGallery({ photos }) {
   );
 }
 
+const lightTheme = {
+  colorScheme: "light",
+  "--color-background": "#F9F6F0",
+  "--color-card": "#FFFFFF",
+  "--color-surface": "#EFE6D8",
+  "--color-ink": "#0B1C18",
+  "--color-muted": "#5E6D68",
+  "--color-primary": "#004437",
+  "--color-primary-hover": "#003329",
+  "--color-primary-light": "#E3ECE9",
+  "--color-accent": "#D5B38E",
+  "--color-accent-hover": "#C29E77",
+  "--color-accent-light": "#FAF4EC",
+  "--color-line": "#E2D5C3",
+  "--color-danger": "#b52121",
+};
+
 function Showcase() {
-  
+
   return (
-    <div className="min-h-screen bg-background text-ink">
+    <div className="min-h-screen bg-background text-ink" style={lightTheme}>
       {/* Header, over the hero */}
       <header className="absolute top-0 left-0 right-0 z-40 px-6 sm:px-12 py-7">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
@@ -158,7 +200,7 @@ function Showcase() {
             transition={{ duration: 0.7, delay: 0.6 }}
             className="mt-6 max-w-md text-white/80 text-lg"
           >
-            Photography as appreciation, not social media — the photo is the main character.
+            Photography as appreciation, not social media.. the photo is the main character.
           </motion.p>
 
           <motion.div
@@ -225,10 +267,10 @@ function Showcase() {
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10"
           >
             {[
-              { icon: BookOpen, title: "Your own notebook", text: "Turn your profile into a running record of what you've seen — public for the world, or private just for you." },
-              { icon: Users, title: "Shared albums", text: "Build a collection with friends — a trip, a season, a shared obsession — and add to it together." },
+              { icon: BookOpen, title: "Your own notebook", text: "Turn your profile into a running record of what you've seen. public for the world, or private just for you." },
+              { icon: Users, title: "Shared albums", text: "Build a collection with friends.. a trip, a season, a shared obsession. and add to it together." },
               { icon: Trophy, title: "Photography challenges", text: "Take on themed prompts, compare perspectives, and see how differently the same idea can be captured." },
-              { icon: Compass, title: "Explore the feed", text: "Skies, streets, animals, strange little details — the world as it looks through someone else's lens." },
+              { icon: Compass, title: "Explore the feed", text: "Skies, streets, animals, strange little details. the world as it looks through someone else's lens." },
             ].map(({ icon: Icon, title, text }) => (
               <motion.div key={title} variants={fadeUp} transition={{ duration: 0.6 }}>
                 <Icon size={22} className="text-primary mb-4" />

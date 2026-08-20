@@ -117,11 +117,11 @@ const verificationExpiry = new Date(
     });
 
 await transporter.sendMail({
-  from: process.env.EMAIL_USER,
+  from: `"Eidolens" <${process.env.EMAIL_USER}>`,
   to: normalizedEmail,
-  subject: "Verify your Pixora account",
+  subject: "Verify your Eidolens account",
   html: `
-    <h2>Welcome to Pixora!</h2>
+    <h2>Welcome to Eidolens!</h2>
 
     <p>Your verification code is:</p>
 
@@ -367,20 +367,20 @@ export const resendVerificationCode = async (req, res) => {
       },
     });
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: normalizedEmail,
-      subject: "Verify your Pixora account",
-      html: `
-        <h2>Verify your Pixora account</h2>
+await transporter.sendMail({
+  from: `"Eidolens" <${process.env.EMAIL_USER}>`,
+  to: normalizedEmail,
+  subject: "Verify your Eidolens account",
+  html: `
+    <h2>Verify your Eidolens account</h2>
 
-        <p>Your new verification code is:</p>
+    <p>Your new verification code is:</p>
 
-        <h1>${verificationCode}</h1>
+    <h1>${verificationCode}</h1>
 
-        <p>This code expires in 10 minutes.</p>
-      `,
-    });
+    <p>This code expires in 10 minutes.</p>
+  `,
+});
 
     res.json({
       message: "Verification code sent successfully.",
@@ -523,17 +523,17 @@ export const forgotPassword = async (req, res) => {
       },
     });
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: "Reset your Eidolens password",
-      html: `
-        <h2>Reset your password</h2>
-        <p>Your password reset code is:</p>
-        <h1>${verificationCode}</h1>
-        <p>This code expires in 10 minutes.</p>
-      `,
-    });
+await transporter.sendMail({
+  from: `"Eidolens" <${process.env.EMAIL_USER}>`,
+  to: email,
+  subject: "Reset your Eidolens password",
+  html: `
+    <h2>Reset your password</h2>
+    <p>Your password reset code is:</p>
+    <h1>${verificationCode}</h1>
+    <p>This code expires in 10 minutes.</p>
+  `,
+});
 
     return res.json({
       message: "Verification code sent successfully.",
