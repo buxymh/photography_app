@@ -18,7 +18,7 @@ import {
 import {
   acceptInvitation,
   declineInvitation,
-} from "../api/Notifications.api";
+} from "../api/notifications.api";
 
 import PageContainer from "../components/layout/PageContainer";
 import PageHeader from "../components/layout/PageHeader";
