@@ -226,7 +226,7 @@ const { accessToken, refreshToken } = await createSession(newUser, req);
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  sameSite: "none",
   maxAge: 30 * 24 * 60 * 60 * 1000,
   path: "/",
 });
@@ -300,7 +300,7 @@ const { accessToken, refreshToken } = await createSession(user, req);
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  sameSite: "none",
   maxAge: 30 * 24 * 60 * 60 * 1000,
   path: "/",
 });
@@ -470,7 +470,7 @@ const { accessToken, refreshToken } = await createSession(user, req);
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  sameSite: "none",
   maxAge: 30 * 24 * 60 * 60 * 1000,
   path: "/",
 });
@@ -660,7 +660,7 @@ const {
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax", // use "none" + secure:true only if frontend/backend are on different HTTPS domains
+  sameSite: "none", // use "none" + secure:true only if frontend/backend are on different HTTPS domains
   maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
   path: "/",
 });
