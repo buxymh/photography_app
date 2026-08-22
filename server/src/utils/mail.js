@@ -13,17 +13,24 @@ export default transporter;
 */
 
 
-import nodemailer from "nodemailer";
+import emailjs from "@emailjs/nodejs";
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+const transporter = {
+  sendMail: async ({ to, subject, html }) => {
+    return emailjs.send(
+      process.env.EMAILJS_SERVICE_ID,
+      process.env.EMAILJS_TEMPLATE_ID,
+      {
+        to_email: to,
+        subject: subject,
+        message: html,
+      },
+      {
+        publicKey: process.env.EMAILJS_PUBLIC_KEY,
+        privateKey: process.env.EMAILJS_PRIVATE_KEY,
+      }
+    );
   },
-  connectionTimeout: 8000,
-  greetingTimeout: 8000,
-  socketTimeout: 8000,
-});
+};
 
 export default transporter;
