@@ -115,21 +115,21 @@ const verificationExpiry = new Date(
           : null,
       },
     });
-
+try {
 await transporter.sendMail({
   from: `"Eidolens" <${process.env.EMAIL_USER}>`,
   to: normalizedEmail,
   subject: "Verify your Eidolens account",
   html: `
     <h2>Welcome to Eidolens!</h2>
-
     <p>Your verification code is:</p>
-
     <h1>${verificationCode}</h1>
-
     <p>This code expires in 10 minutes.</p>
   `,
 });
+  } catch (emailError) {
+  console.log("Failed to send verification email:", emailError);
+}
 
 return res.status(201).json({
   user: {
@@ -226,7 +226,7 @@ const { accessToken, refreshToken } = await createSession(newUser, req);
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  sameSite: "none",
   maxAge: 30 * 24 * 60 * 60 * 1000,
   path: "/",
 });
@@ -300,7 +300,7 @@ const { accessToken, refreshToken } = await createSession(user, req);
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  sameSite: "none",
   maxAge: 30 * 24 * 60 * 60 * 1000,
   path: "/",
 });
@@ -367,21 +367,22 @@ export const resendVerificationCode = async (req, res) => {
       },
     });
 
+try {
 await transporter.sendMail({
   from: `"Eidolens" <${process.env.EMAIL_USER}>`,
   to: normalizedEmail,
   subject: "Verify your Eidolens account",
   html: `
     <h2>Verify your Eidolens account</h2>
-
     <p>Your new verification code is:</p>
-
     <h1>${verificationCode}</h1>
-
     <p>This code expires in 10 minutes.</p>
   `,
 });
-
+} catch (emailError) {
+  console.log("Failed to resend verification email:", emailError);
+}
+    
     res.json({
       message: "Verification code sent successfully.",
     });
@@ -470,7 +471,7 @@ const { accessToken, refreshToken } = await createSession(user, req);
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  sameSite: "none",
   maxAge: 30 * 24 * 60 * 60 * 1000,
   path: "/",
 });
@@ -522,7 +523,7 @@ export const forgotPassword = async (req, res) => {
         verification_expiry: verificationExpiry,
       },
     });
-
+try {
 await transporter.sendMail({
   from: `"Eidolens" <${process.env.EMAIL_USER}>`,
   to: email,
@@ -534,7 +535,11 @@ await transporter.sendMail({
     <p>This code expires in 10 minutes.</p>
   `,
 });
-
+} catch (emailError) {
+  console.log("Failed to send password reset email:", emailError);
+  return res.status(500).json({ error: "Failed to send reset email. Please try again." });
+}
+    
     return res.json({
       message: "Verification code sent successfully.",
     });
@@ -660,7 +665,7 @@ const {
 res.cookie("refreshToken", refreshToken, {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "lax", // use "none" + secure:true only if frontend/backend are on different HTTPS domains
+  sameSite: "none", // use "none" + secure:true only if frontend/backend are on different HTTPS domains
   maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
   path: "/",
 });
@@ -703,7 +708,7 @@ export const refresh = async (req, res) => {
     res.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: "none",
       path: "/",
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
