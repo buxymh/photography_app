@@ -329,6 +329,7 @@ async function handleSaveEdit() {
         {/* Right */}
 
 <div
+  data-lenis-prevent
   className="
     w-full
     md:w-[34%]
