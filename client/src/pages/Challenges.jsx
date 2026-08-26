@@ -19,7 +19,7 @@ const challenges = [
     title: "Photo of the Week",
     description:
       "Submit your best photograph of the week, regardless of category. Impress the community with creativity, composition, storytelling, and technical excellence.",
-    status: "Starts Aug 30",
+    status: "Starts Sep 12",
     badge1: "The Observer",
     badge2: "The Visionary",
     badge3: "The Creator",
@@ -29,7 +29,7 @@ const challenges = [
     title: "Theme Hunt",
     description:
       "Every edition introduces a secret theme revealed at launch. Find, interpret, and photograph the theme in your own unique way to stand out from the competition.",
-    status: "Starts Aug 21",
+    status: "Starts Sep 01",
     badge1: "Theme Hunter",
     badge2: "Creative Eye",
     badge3: "Sharp Focus",
