@@ -5,7 +5,7 @@ import { getAllCategories } from "../api/categories.api";
 
 import PageContainer from "../components/layout/PageContainer";
 import PageHeader from "../components/layout/PageHeader";
-
+import { lenis } from "../lib/lenis";
 import SearchBar from "../components/explore/SearchBar";
 import CategoryChips from "../components/explore/CategoryChips";
 
@@ -54,6 +54,20 @@ function loadExplore() {
 useEffect(() => {
   loadExplore();
 }, []);
+
+useEffect(() => {
+  loadExplore();
+}, []);
+
+useEffect(() => {
+  if (loading) return;
+
+  const timeout = setTimeout(() => {
+    lenis.resize();
+  }, 50);
+
+  return () => clearTimeout(timeout);
+}, [loading]);
 
 const filteredPhotos = useMemo(() => {
   return photos.filter((photo) => {
