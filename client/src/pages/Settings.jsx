@@ -5,7 +5,7 @@ import PageHeader from "../components/layout/PageHeader";
 
 import SettingsSidebar from "../components/settings/SettingsSidebar";
 import SettingsContent from "../components/settings/SettingsContent";
-
+import { lenis } from "../lib/lenis";
 import {
   getUserById,
   getUserStorageUsage,
@@ -81,6 +81,16 @@ useEffect(() => {
     .catch(console.error);
 
 }, [currentUser]);
+
+useEffect(() => {
+  if (!user) return;
+
+  const timeout = setTimeout(() => {
+    lenis.resize();
+  }, 50);
+
+  return () => clearTimeout(timeout);
+}, [user]);
 
   if (!user || !storage) {
   return (
